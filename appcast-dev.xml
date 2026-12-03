@@ -6,13 +6,13 @@
     <description>Latest Dev build for PKbrain.</description>
     <language>en</language>
     <item>
-      <title>PKbrain 2026.12.5-dev.1311</title>
-      <pubDate>Thu, 03 Dec 2026 13:12:09 +0000</pubDate>
-      <sparkle:version>1796303463</sparkle:version>
-      <sparkle:shortVersionString>2026.12.5-dev.1311</sparkle:shortVersionString>
+      <title>PKbrain 2026.12.6-dev.1332</title>
+      <pubDate>Thu, 03 Dec 2026 13:35:30 +0000</pubDate>
+      <sparkle:version>1796304773</sparkle:version>
+      <sparkle:shortVersionString>2026.12.6-dev.1332</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h4>Note pour <span style="color:#FF5E5B;font-weight:800;">MIKA</span></h4><p>Les notes ne s’ouvrent plus automatiquement au lancement : c’est le nouveau comportement par défaut. Pour retrouver l’ancien comportement, active « Rouvrir les notes au lancement » dans Réglages &gt; Général.</p><h4>Added</h4><ul><li>Bouton « Nouveautés » dans À propos &gt; Mises à jour : affiche le journal de la version installée et ouvre la release GitHub.</li><li>Les notes Sparkle Stable et Dev reprennent les messages complets de la version.</li></ul><h4>Fixed</h4><ul><li>Protection des notes contre la perte lors d’un chargement incomplet (déjà en 2026.12.4).</li><li>Icône du Dock sans voile rosé sur les builds Dev.</li></ul><h4>Changed</h4><ul><li>Clic sur l’icône du Dock : afficher / masquer toutes les notes.</li><li>Réglage « Rouvrir les notes au lancement », désactivé par défaut.</li></ul>]]></description>
-      <enclosure url="https://github.com/mondary/PKbrain/releases/download/dev/PKbrain-dev.zip" type="application/octet-stream" sparkle:edSignature="yQ1YH2qkBY/3aJpFig47upRaod/I+qCFla/ErFk3ZlfPxQRhCVwlHEHPce8OiEpzyl0ANqrVuQ7XCI75TMyuDQ==" length="6732515" />
+      <description><![CDATA[<h4>Note pour <span style="color:#FF5E5B;font-weight:800;">MIKA</span></h4><p>La dernière note utilisée ne s’ouvre plus automatiquement au lancement : c’est le nouveau comportement par défaut. Pour retrouver l’ancien comportement, active « Rouvrir les notes au lancement » dans Réglages &gt; Général.</p><h4>Added</h4><ul><li>Ouverture automatique des Nouveautés au premier lancement après une mise à jour (comparaison de la version de base).</li><li>Le bouton « Nouveautés » reste disponible dans À propos &gt; Mises à jour.</li></ul><h4>Changed</h4><ul><li>Le texte de la note Mika précise qu’il s’agit de la dernière note utilisée, pas de toutes les notes.</li></ul>]]></description>
+      <enclosure url="https://github.com/mondary/PKbrain/releases/download/dev/PKbrain-dev.zip" type="application/octet-stream" sparkle:edSignature="pzM8II1g+EOBzqvWIZLlhO5w3vHgiHFmZPGqdmDg7tZQagwiYN34uoYdC9siylX7ndBCcLW1zoUBjw1niAI3CA==" length="6736070" />
     </item>
   </channel>
 </rss>
