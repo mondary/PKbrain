@@ -5,6 +5,18 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.6] - 2026-12-03
+
+### Note pour MIKA
+La dernière note utilisée ne s’ouvre plus automatiquement au lancement : c’est le nouveau comportement par défaut. Pour retrouver l’ancien comportement, active « Rouvrir les notes au lancement » dans Réglages > Général.
+
+### Added
+- Ouverture automatique des Nouveautés au premier lancement après une mise à jour (comparaison de la version de base).
+- Le bouton « Nouveautés » reste disponible dans À propos > Mises à jour.
+
+### Changed
+- Le texte de la note Mika précise qu’il s’agit de la dernière note utilisée, pas de toutes les notes.
+
 ## [2026.12.5] - 2026-12-03
 
 ### Note pour MIKA

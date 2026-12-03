@@ -63,8 +63,17 @@ enum WhatsNewProvider {
 
 struct WhatsNewSheet: View {
     let version: String
+    var onClose: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
+
+    private func close() {
+        if let onClose {
+            onClose()
+        } else {
+            dismiss()
+        }
+    }
 
     private var baseVersion: String {
         version.split(separator: "-").first.map(String.init) ?? version
@@ -123,7 +132,7 @@ struct WhatsNewSheet: View {
                 }
                 Spacer()
                 Button(localizedString("close")) {
-                    dismiss()
+                    close()
                 }
                 .keyboardShortcut(.defaultAction)
             }

@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let settings = AppSettings()
     private lazy var manager = NoteManager(settings: settings)
     private var notesListWindowController: NotesListWindowController?
+    private var whatsNewWindowController: WhatsNewWindowController?
     private var commandPaletteWindowController: CommandPaletteWindowController?
     private var clipboardWindowController: ClipboardWindowController?
     private var statusMenuController: StatusMenuController?
@@ -66,6 +67,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         observeActiveApplications()
         handleLaunchArguments()
         NSApp.activate(ignoringOtherApps: true)
+        presentWhatsNewIfNeeded()
+    }
+
+    /// Affiche automatiquement les Nouveautés au premier lancement après une
+    /// mise à jour. La comparaison porte sur la version de base (sans suffixe
+    /// -dev) pour ne pas rouvrir la fenêtre à chaque build Dev du même cycle.
+    private func presentWhatsNewIfNeeded() {
+        guard !ProcessInfo.processInfo.arguments.contains("--open-settings") else { return }
+
+        let installedVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        guard !installedVersion.isEmpty else { return }
+
+        let baseVersion = installedVersion.split(separator: "-").first.map(String.init) ?? installedVersion
+        let key = "last-launched-base-version"
+        let previous = UserDefaults.standard.string(forKey: key)
+        UserDefaults.standard.set(baseVersion, forKey: key)
+
+        // Première installation : pas de fenêtre. Mise à jour : on affiche.
+        let hasLaunchedBefore = UserDefaults.standard.bool(forKey: "SUHasLaunchedBefore")
+        let isUpdate = (previous != nil && previous != baseVersion)
+            || (previous == nil && hasLaunchedBefore)
+        guard isUpdate, WhatsNewProvider.section(for: baseVersion) != nil else { return }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self else { return }
+            if self.whatsNewWindowController == nil {
+                self.whatsNewWindowController = WhatsNewWindowController(version: installedVersion)
+            }
+            self.whatsNewWindowController?.showWindow(nil)
+            self.whatsNewWindowController?.window?.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+        }
     }
 
     /// Arguments de lancement (QA/script) : `--open-settings [section]`
