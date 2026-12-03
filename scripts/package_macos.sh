@@ -69,6 +69,11 @@ cp "$BUILD_BINARY" "$APP_BINARY"
 chmod +x "$APP_BINARY"
 
 find "$BUILD_DIR" -maxdepth 1 -name '*.bundle' -exec cp -R {} "$APP_RESOURCES/" \;
+
+# Journal des versions pour le bouton « Nouveautés » de l'app.
+if [[ -f "$ROOT_DIR/CHANGELOG.md" ]]; then
+  cp "$ROOT_DIR/CHANGELOG.md" "$APP_RESOURCES/CHANGELOG.md"
+fi
 mkdir -p "$APP_CONTENTS/Frameworks"
 for framework in "$BUILD_DIR"/*.framework; do
   [[ -d "$framework" ]] || continue

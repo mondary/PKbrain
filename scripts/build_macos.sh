@@ -75,6 +75,11 @@ chmod +x "$APP_BINARY"
 
 find "$BUILD_DIR" -maxdepth 1 -name '*.bundle' -exec cp -R {} "$APP_RESOURCES/" \;
 
+# Journal des versions pour le bouton « Nouveautés » de l'app.
+if [[ -f "$ROOT_DIR/CHANGELOG.md" ]]; then
+  cp "$ROOT_DIR/CHANGELOG.md" "$APP_RESOURCES/CHANGELOG.md"
+fi
+
 # Frameworks dynamiques (Sparkle) : embarquer dans Contents/Frameworks et
 # garantir le rpath du binaire (les exécutables SwiftPM ne l'incluent pas).
 APP_FRAMEWORKS="$APP_CONTENTS/Frameworks"

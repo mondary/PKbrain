@@ -379,6 +379,10 @@
 "about.thanks" = "Grazie di farne parte.";
 "about.byPK" = "Di PK";
 "about.updates" = "Aggiornamenti";
+"about.whatsNew" = "Novità";
+"about.whatsNewTitle" = "Novità della versione %@";
+"about.whatsNewMissing" = "Le note di rilascio non sono disponibili in questa build. Consulta la pagina della release su GitHub.";
+"about.whatsNewOpenGitHub" = "Vedi su GitHub";
 "about.updateChannel" = "Canale di aggiornamento";
 "about.channelDevCaption" = "Le build Dev controllano il canale Dev e si installano/riavviano automaticamente. Per tornare a Stable, reinstalla l'ultima versione pubblicata.";
 "about.channelStableCaption" = "Solo versioni pubblicate e testate. Vieni avvisato quando esce una nuova versione.";

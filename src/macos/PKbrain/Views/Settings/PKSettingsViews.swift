@@ -352,6 +352,7 @@ struct AboutSettingsView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject private var updater = UpdaterManager.shared
     @State private var language: AppLanguage
+    @State private var showWhatsNew = false
 
     init(settings: AppSettings) {
         self.settings = settings
@@ -468,6 +469,10 @@ struct AboutSettingsView: View {
                 .frame(width: 190)
                 .disabled(isDevBuild)
                 Spacer(minLength: 0)
+                Button { showWhatsNew = true } label: {
+                    Label(localizedString("about.whatsNew"), systemImage: "doc.text")
+                }
+                .buttonStyle(.bordered)
                 Button { updater.checkForUpdates() } label: {
                     Label(updateButtonTitle, systemImage: updater.availableUpdateVersion == nil
                         ? "arrow.triangle.2.circlepath"
@@ -486,6 +491,9 @@ struct AboutSettingsView: View {
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.primary.opacity(0.025)))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.primary.opacity(0.08), lineWidth: 1))
+        .sheet(isPresented: $showWhatsNew) {
+            WhatsNewSheet(version: version)
+        }
     }
 
     private var updateButtonTitle: String {

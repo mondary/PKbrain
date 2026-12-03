@@ -380,6 +380,10 @@
 "about.thanks" = "Thanks for being part of it.";
 "about.byPK" = "By PK";
 "about.updates" = "Updates";
+"about.whatsNew" = "What's New";
+"about.whatsNewTitle" = "What's new in %@";
+"about.whatsNewMissing" = "The release notes are not available in this build. Check the GitHub release page.";
+"about.whatsNewOpenGitHub" = "View on GitHub";
 "about.updateChannel" = "Update channel";
 "about.channelDevCaption" = "Dev builds check the Dev feed and install/relaunch automatically. To return to Stable, reinstall the latest published release.";
 "about.channelStableCaption" = "Versioned releases only, tested. You are notified when a new version is published.";

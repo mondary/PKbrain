@@ -1,0 +1,181 @@
+import AppKit
+import SwiftUI
+
+/// Reads the CHANGELOG.md copied into the app bundle and extracts the section
+/// for the installed version. Falls back to the most recent published section
+/// when the exact version is not present (for example an older Dev build).
+enum WhatsNewProvider {
+    static func section(for version: String) -> String? {
+        guard let url = Bundle.main.url(forResource: "CHANGELOG", withExtension: "md"),
+              let text = try? String(contentsOf: url, encoding: .utf8)
+        else { return nil }
+
+        let baseVersion = version.split(separator: "-").first.map(String.init) ?? version
+        let lines = text.components(separatedBy: .newlines)
+
+        if let exact = section(named: baseVersion, in: lines) {
+            return exact
+        }
+
+        return firstSection(in: lines)
+    }
+
+    private static func section(named version: String, in lines: [String]) -> String? {
+        var collected: [String] = []
+        var found = false
+
+        for line in lines {
+            if line.hasPrefix("## [") {
+                if found { break }
+                if line.contains("[\(version)]") {
+                    found = true
+                }
+                continue
+            }
+            if found {
+                collected.append(line)
+            }
+        }
+
+        let result = collected.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        return result.isEmpty ? nil : result
+    }
+
+    private static func firstSection(in lines: [String]) -> String? {
+        var collected: [String] = []
+        var found = false
+
+        for line in lines {
+            if line.hasPrefix("## [") {
+                if found { break }
+                found = true
+                continue
+            }
+            if found {
+                collected.append(line)
+            }
+        }
+
+        let result = collected.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        return result.isEmpty ? nil : result
+    }
+}
+
+struct WhatsNewSheet: View {
+    let version: String
+
+    @Environment(\.dismiss) private var dismiss
+
+    private var baseVersion: String {
+        version.split(separator: "-").first.map(String.init) ?? version
+    }
+
+    private var section: String? {
+        WhatsNewProvider.section(for: version)
+    }
+
+    private var releaseURL: URL {
+        URL(string: "https://github.com/mondary/PKbrain/releases/tag/v\(baseVersion)") ?? ProjectLinks.github
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Color.accentColor)
+                Text(String(format: localizedString("about.whatsNewTitle"), version))
+                    .font(.title3.weight(.semibold))
+                Spacer()
+            }
+            .padding(20)
+
+            Divider()
+
+            if let section {
+                ScrollView {
+                    WhatsNewMarkdownView(markdown: section)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(22)
+                }
+            } else {
+                VStack(spacing: 14) {
+                    Image(systemName: "doc.text.magnifyingglass")
+                        .font(.system(size: 34, weight: .regular))
+                        .foregroundStyle(.secondary)
+                    Text(localizedString("about.whatsNewMissing"))
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: 360)
+                    Button(localizedString("about.whatsNewOpenGitHub")) {
+                        NSWorkspace.shared.open(releaseURL)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(24)
+            }
+
+            Divider()
+
+            HStack {
+                Button(localizedString("about.whatsNewOpenGitHub")) {
+                    NSWorkspace.shared.open(releaseURL)
+                }
+                Spacer()
+                Button(localizedString("close")) {
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(16)
+        }
+        .frame(width: 600, height: 520)
+    }
+}
+
+private struct WhatsNewMarkdownView: View {
+    let markdown: String
+
+    private var lines: [String] {
+        markdown.components(separatedBy: .newlines)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                row(for: line)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func row(for line: String) -> some View {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+
+        if trimmed.isEmpty {
+            Spacer().frame(height: 4)
+        } else if trimmed.hasPrefix("### ") {
+            Text(inline(String(trimmed.dropFirst(4))))
+                .font(.subheadline.weight(.semibold))
+                .padding(.top, 4)
+        } else if trimmed.hasPrefix("## ") {
+            Text(inline(String(trimmed.dropFirst(3))))
+                .font(.headline)
+        } else if trimmed.hasPrefix("- ") {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("•")
+                    .foregroundStyle(.secondary)
+                Text(inline(String(trimmed.dropFirst(2))))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else {
+            Text(inline(trimmed))
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func inline(_ string: String) -> AttributedString {
+        (try? AttributedString(markdown: string)) ?? AttributedString(string)
+    }
+}
