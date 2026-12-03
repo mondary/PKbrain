@@ -136,16 +136,70 @@ struct WhatsNewSheet: View {
 private struct WhatsNewMarkdownView: View {
     let markdown: String
 
-    private var lines: [String] {
-        markdown.components(separatedBy: .newlines)
+    private let mikaColor = Color(red: 1.0, green: 0.37, blue: 0.36)
+
+    private var parsed: (mikaBody: String?, otherLines: [String]) {
+        let lines = markdown.components(separatedBy: .newlines)
+        var mikaBody: [String] = []
+        var otherLines: [String] = []
+        var index = 0
+
+        while index < lines.count {
+            let trimmed = lines[index].trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("### ") && trimmed.localizedCaseInsensitiveContains("mika") {
+                index += 1
+                while index < lines.count {
+                    let next = lines[index].trimmingCharacters(in: .whitespaces)
+                    if next.hasPrefix("### ") || next.hasPrefix("## ") { break }
+                    if !next.isEmpty { mikaBody.append(next) }
+                    index += 1
+                }
+                continue
+            }
+            otherLines.append(lines[index])
+            index += 1
+        }
+
+        while otherLines.first?.trimmingCharacters(in: .whitespaces).isEmpty == true {
+            otherLines.removeFirst()
+        }
+
+        return (mikaBody.isEmpty ? nil : mikaBody.joined(separator: "\n"), otherLines)
     }
 
     var body: some View {
+        let content = parsed
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+            if let mikaBody = content.mikaBody {
+                mikaCard(body: mikaBody)
+            }
+            ForEach(Array(content.otherLines.enumerated()), id: \.offset) { _, line in
                 row(for: line)
             }
         }
+    }
+
+    private func mikaCard(body: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 4) {
+                Text("Note pour")
+                    .font(.subheadline.weight(.semibold))
+                Text("MIKA")
+                    .font(.subheadline.weight(.black))
+                    .foregroundStyle(mikaColor)
+            }
+            Text(inline(body))
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(mikaColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .stroke(mikaColor.opacity(0.35), lineWidth: 1)
+        )
+        .padding(.bottom, 4)
     }
 
     @ViewBuilder

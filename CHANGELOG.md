@@ -7,6 +7,9 @@ repli embarqué, régénéré à chaque version).
 
 ## [2026.12.5] - 2026-12-03
 
+### Note pour MIKA
+Les notes ne s’ouvrent plus automatiquement au lancement : c’est le nouveau comportement par défaut. Pour retrouver l’ancien comportement, active « Rouvrir les notes au lancement » dans Réglages > Général.
+
 ### Added
 - Bouton « Nouveautés » dans À propos > Mises à jour : affiche le journal de la version installée et ouvre la release GitHub.
 - Les notes Sparkle Stable et Dev reprennent les messages complets de la version.
@@ -18,9 +21,6 @@ repli embarqué, régénéré à chaque version).
 ### Changed
 - Clic sur l’icône du Dock : afficher / masquer toutes les notes.
 - Réglage « Rouvrir les notes au lancement », désactivé par défaut.
-
-### Note pour Mika
-Les notes ne s’ouvrent plus automatiquement au lancement : c’est le nouveau comportement par défaut. Pour retrouver l’ancien comportement, active « Rouvrir les notes au lancement » dans Réglages > Général.
 
 ## [2026.12.4] - 2026-12-03
 
