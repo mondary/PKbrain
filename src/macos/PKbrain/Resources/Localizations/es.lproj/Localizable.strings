@@ -271,6 +271,10 @@
 "access_hint" = "Puedes solicitar el permiso de macOS de nuevo desde aquí.";
 "request_again" = "Solicitar de nuevo";
 "storage_hint" = "Donde se almacenan notas, clips y recursos.";
+"launch_behavior" = "Al iniciar";
+"launch_behavior_hint" = "Elige qué muestra PKbrain al iniciar.";
+"reopen_notes_on_launch" = "Reabrir las notas al iniciar";
+"reopen_notes_on_launch_hint" = "Desactivado por defecto: PKbrain se inicia con las notas ocultas. Muéstralas cuando quieras desde el icono del Dock o el atajo de mostrar/ocultar.";
 "new_notes_defaults" = "Valores predeterminados para nuevas notas y retroalimentación de escritura.";
 "clipboard_settings_hint" = "Posición del panel y sonidos de retroalimentación.";
 "copy_sound" = "Sonido de copiar";

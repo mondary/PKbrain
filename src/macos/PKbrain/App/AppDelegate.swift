@@ -39,7 +39,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         FontRegistrar.registerBundledFonts()
         ensureApplicationIconForDirectRuns()
-        applyDevIconVariantIfNeeded()
         observeSettings()
         buildMainMenu()
         UpdaterManager.shared.start()
@@ -150,25 +149,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    private func applyDevIconVariantIfNeeded() {
-        guard let channel = Bundle.main.object(forInfoDictionaryKey: "PKbrainBuildChannel") as? String,
-              channel.lowercased() == "dev"
-        else { return }
-        guard let base = NSApp.applicationIconImage.copy() as? NSImage else { return }
-        NSApp.applicationIconImage = tintedImage(base, color: NSColor.systemRed.withAlphaComponent(0.42))
-    }
-
-    private func tintedImage(_ image: NSImage, color: NSColor) -> NSImage {
-        let size = image.size
-        let output = NSImage(size: size)
-        output.lockFocus()
-        image.draw(in: NSRect(origin: .zero, size: size))
-        color.setFill()
-        NSRect(origin: .zero, size: size).fill(using: .sourceAtop)
-        output.unlockFocus()
-        return output
-    }
-
     func application(_ application: NSApplication, open urls: [URL]) {
         // Enables Raycast / Alfred / scripts via: open "pkbrain://new"
         for url in urls {
@@ -189,10 +169,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag {
-            manager.showAllNotes()
-        }
+        // Clic sur l'icône du Dock : bascule unique. Notes toutes visibles →
+        // on masque ; sinon on affiche tout (y compris les notes réduites).
+        performAllNotesToggle()
         return true
+    }
+
+    /// Clic droit sur l'icône du Dock : même bascule, avec un libellé aligné
+    /// sur le menu Fenêtre et le menu de la barre des menus.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let dockMenu = NSMenu()
+        let isVisible = manager.areAllNotesVisible
+        let item = NSMenuItem(
+            title: localizedString(isVisible ? "hide_all_notes" : "show_all_notes"),
+            action: #selector(toggleAllNotesFromDock(_:)),
+            keyEquivalent: ""
+        )
+        item.target = self
+        if let symbol = NSImage(systemSymbolName: isVisible ? "eye.slash" : "eye", accessibilityDescription: nil) {
+            symbol.isTemplate = true
+            symbol.size = NSSize(width: 16, height: 16)
+            item.image = symbol
+        }
+        dockMenu.addItem(item)
+        return dockMenu
+    }
+
+    @objc private func toggleAllNotesFromDock(_ sender: Any?) {
+        performAllNotesToggle()
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -495,6 +499,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let now = ProcessInfo.processInfo.systemUptime
         guard now - lastShowAllNotesToggleTime > 0.25 else { return }
         lastShowAllNotesToggleTime = now
+        performAllNotesToggle()
+    }
+
+    /// Bascule réelle, sans anti-rebond : le Dock et son menu contextuel
+    /// n'ont pas de doublon d'événement à fusionner.
+    private func performAllNotesToggle() {
         if manager.areAllNotesVisible {
             manager.hideAllNotes()
         } else {

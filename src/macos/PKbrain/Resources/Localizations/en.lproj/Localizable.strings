@@ -272,6 +272,10 @@
 "access_hint" = "You can ask macOS for the permission again from here.";
 "request_again" = "Request again";
 "storage_hint" = "Where notes, clips, and assets are stored.";
+"launch_behavior" = "At Launch";
+"launch_behavior_hint" = "Choose what PKbrain shows when it starts.";
+"reopen_notes_on_launch" = "Reopen notes at launch";
+"reopen_notes_on_launch_hint" = "Off by default: PKbrain starts with notes hidden. Show them anytime from the Dock icon or the show/hide shortcut.";
 "new_notes_defaults" = "Defaults for new sticky notes and typing feedback.";
 "clipboard_settings_hint" = "Drawer position and feedback sounds.";
 "copy_sound" = "Copy sound";

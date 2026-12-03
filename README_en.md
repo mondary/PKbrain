@@ -3,7 +3,7 @@
 
 ![Project icon](icon.png)
 
-version **2026.11.13** — [Changelog](CHANGELOG.md)
+version **2026.12.3** — [Changelog](CHANGELOG.md)
 
 [🇬🇧 EN](README_en.md) · [🇫🇷 FR](README.md)
 
@@ -92,8 +92,10 @@ version **2026.11.13** — [Changelog](CHANGELOG.md)
 - Window management:
   - native floating command palette behavior
   - focus restoration after closing palette
+  - notes hidden at launch by default; the “Reopen notes at launch” option restores previously open notes
 - Native menu bar integration:
   - quick actions
+  - Dock icon click: show / hide all notes; right-click: same toggle with matching labels
   - settings/about/restart/quit access
 - Standalone app:
   - `PKwindowsManagement/` contains the dedicated window management app

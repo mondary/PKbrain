@@ -147,6 +147,7 @@ enum PKSettingsSearch {
         .init(settingKey: "language", section: .general, keywords: "language langue change changer system système restart"),
         .init(settingKey: "accessibility", section: .general, keywords: "accessibility accessibilité permission ax trusted autorisation"),
         .init(settingKey: "storage", section: .general, keywords: "storage stockage dossier directory chemin path data données"),
+        .init(settingKey: "reopen_notes_on_launch", section: .general, keywords: "launch démarrage startup reopen rouvrir restore restaurer notes dock"),
         .init(settingKey: "new_notes", section: .general, keywords: "new notes nouvelles notes position randomize edge bords post-it typing effets"),
         .init(settingKey: "clipboard", section: .general, keywords: "clipboard presse-papiers position tiroir drawer sons sounds copy paste"),
         .init(settingKey: "ocr_card_title", section: .general, keywords: "ocr screenshot capture reconnaissance texte output sortie"),

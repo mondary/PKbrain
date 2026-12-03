@@ -244,6 +244,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private func makeCompactMenu() -> NSMenu {
         let compact = NSMenu(title: "PKbrain")
         compact.delegate = self
+        if manager?.areAllNotesVisible == true {
+            compact.addItem(actionItem(localizedString("hide_all_notes"), action: #selector(hideAllNotes(_:)), shortcut: .showAllNotes, systemImage: "eye.slash"))
+        } else {
+            compact.addItem(actionItem(localizedString("show_all_notes"), action: #selector(showAllNotes(_:)), shortcut: .showAllNotes, systemImage: "eye"))
+        }
+        compact.addItem(.separator())
         compact.addItem(actionItem(localizedString("settings"), action: #selector(showSettings(_:)), shortcut: .preferences, systemImage: "gearshape.fill"))
 
         let donate = NSMenuItem(title: localizedString("support_pkbrain"), action: #selector(supportDeveloper(_:)), keyEquivalent: "")
@@ -360,7 +366,6 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     private static func statusIcon() -> NSImage {
-        let isDevBuild = (Bundle.main.object(forInfoDictionaryKey: "PKbrainBuildChannel") as? String)?.lowercased() == "dev"
         let configuration = NSImage.SymbolConfiguration(pointSize: 16, weight: .semibold)
         let symbol = NSImage(systemSymbolName: "note.text", accessibilityDescription: "PKbrain")?
             .withSymbolConfiguration(configuration)
@@ -382,11 +387,6 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         if let appIcon = NSApp.applicationIconImage, appIcon.size.width > 0, appIcon.size.height > 0 {
             let image = resizedStatusIcon(from: appIcon)
-            if isDevBuild {
-                let red = tintedStatusIcon(from: image, tint: NSColor.systemRed.withAlphaComponent(0.45))
-                red.isTemplate = false
-                return red
-            }
             image.isTemplate = false
             return image
         }
@@ -394,16 +394,6 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         let fallback = symbol ?? NSImage(size: NSSize(width: 18, height: 18))
         fallback.isTemplate = true
         return fallback
-    }
-
-    private static func tintedStatusIcon(from source: NSImage, tint: NSColor) -> NSImage {
-        let image = NSImage(size: source.size)
-        image.lockFocus()
-        source.draw(in: NSRect(origin: .zero, size: source.size))
-        tint.setFill()
-        NSRect(origin: .zero, size: source.size).fill(using: .sourceAtop)
-        image.unlockFocus()
-        return image
     }
 
     private static func resizedStatusIcon(from source: NSImage) -> NSImage {

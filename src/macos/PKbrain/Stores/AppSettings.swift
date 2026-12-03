@@ -29,6 +29,7 @@ final class AppSettings: ObservableObject {
         static let selectedLanguage = "selected-language"
         static let shortcuts = "keyboard-shortcuts"
         static let storageDirectory = "storage-directory"
+        static let reopenNotesOnLaunch = "reopen-notes-on-launch"
         static let randomizeNewNotePosition = "randomize-new-note-position"
         static let typingEffect = "typing-effect"
         static let inlineCalculations = "inline-calculations"
@@ -108,6 +109,12 @@ final class AppSettings: ObservableObject {
 
     @Published var storageDirectoryPath: String {
         didSet { defaults.set(storageDirectoryPath, forKey: Keys.storageDirectory) }
+    }
+
+    /// Par défaut désactivé : l'app démarre avec les notes masquées. Activé,
+    /// les notes ouvertes à la fermeture réapparaissent au lancement suivant.
+    @Published var reopenNotesOnLaunch: Bool {
+        didSet { defaults.set(reopenNotesOnLaunch, forKey: Keys.reopenNotesOnLaunch) }
     }
 
     @Published var randomizeNewNotePosition: Bool {
@@ -208,6 +215,7 @@ final class AppSettings: ObservableObject {
             Keys.listItemPrefix: " • ",
             Keys.selectedLanguage: AppLanguage.english.rawValue,
             Keys.storageDirectory: "",
+            Keys.reopenNotesOnLaunch: false,
             Keys.randomizeNewNotePosition: true
             ,
             Keys.typingEffect: TypingEffect.off.rawValue,
@@ -240,6 +248,7 @@ final class AppSettings: ObservableObject {
         selectedLanguage = AppLanguage(rawValue: languageRaw) ?? .english
         shortcuts = Self.loadShortcuts(from: defaults)
         storageDirectoryPath = defaults.string(forKey: Keys.storageDirectory) ?? ""
+        reopenNotesOnLaunch = defaults.bool(forKey: Keys.reopenNotesOnLaunch)
         randomizeNewNotePosition = defaults.bool(forKey: Keys.randomizeNewNotePosition)
         let effectRaw = defaults.string(forKey: Keys.typingEffect) ?? TypingEffect.off.rawValue
         typingEffect = TypingEffect(rawValue: effectRaw) ?? .off

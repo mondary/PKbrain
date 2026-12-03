@@ -28,6 +28,7 @@ struct GeneralPreferencesView: View {
 
                 accessibilityCard
                 storageCard
+                startupCard
                 behaviorCard
                 clipboardCard
                 ocrCard
@@ -99,6 +100,24 @@ struct GeneralPreferencesView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+            }
+        }
+    }
+
+    private var startupCard: some View {
+        PreferenceSectionCard(
+            title: localizedString("launch_behavior"),
+            subtitle: localizedString("launch_behavior_hint"),
+            systemImage: "power"
+        ) {
+            VStack(alignment: .leading, spacing: 10) {
+                Toggle(localizedString("reopen_notes_on_launch"), isOn: $settings.reopenNotesOnLaunch)
+                    .toggleStyle(.switch)
+                    .modifier(SettingHighlight(title: localizedString("reopen_notes_on_launch")))
+
+                Text(localizedString("reopen_notes_on_launch_hint"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
     }

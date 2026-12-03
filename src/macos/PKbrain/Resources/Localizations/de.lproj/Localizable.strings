@@ -271,6 +271,10 @@
 "access_hint" = "Sie können die Berechtigung hier erneut anfordern.";
 "request_again" = "Erneut anfragen";
 "storage_hint" = "Wo Notizen, Clips und Ressourcen gespeichert werden.";
+"launch_behavior" = "Beim Start";
+"launch_behavior_hint" = "Wählen Sie, was PKbrain beim Start anzeigt.";
+"reopen_notes_on_launch" = "Notizen beim Start wieder öffnen";
+"reopen_notes_on_launch_hint" = "Standardmäßig aus: PKbrain startet mit ausgeblendeten Notizen. Über das Dock-Symbol oder den Anzeigen/Ausblenden-Kurzbefehl jederzeit einblendbar.";
 "new_notes_defaults" = "Standardeinstellungen für neue Haftnotizen und Tastatur-Feedback.";
 "clipboard_settings_hint" = "Leistenposition und Feedback-Sounds.";
 "copy_sound" = "Kopier-Sound";

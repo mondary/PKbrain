@@ -13,6 +13,9 @@ final class NoteManager {
     private let maxVersionsPerNote = 25
     private var lastFocusedNoteID: UUID?
     private var widgetSelectionObserver: AnyCancellable?
+    /// Vrai si des fichiers de notes existent sur disque mais n'ont pas pu être
+    /// chargés : empêche une sauvegarde vide de les écraser.
+    private var didFailToLoadStoredNotes = false
 
     var onShowList: (() -> Void)?
 
@@ -45,13 +48,24 @@ final class NoteManager {
         let loadedNotes = state.notes.filter { !$0.isArchived }
 
         if loadedNotes.isEmpty && archived.isEmpty {
-            createNote(NoteData(theme: .blueberry), activate: true, scheduleSave: true)
+            didFailToLoadStoredNotes = storage.hasMarkdownNotesOnDisk
+            if didFailToLoadStoredNotes {
+                NSLog("PKbrain: des notes existent sur disque mais n'ont pas pu être chargées; aucun nouvel état vide ne sera sauvegardé")
+            } else {
+                createNote(NoteData(theme: .blueberry), activate: true, scheduleSave: true)
+            }
         } else {
             let lastEditedID = loadedNotes.max(by: {
                 ($0.updatedAt ?? .distantPast) < ($1.updatedAt ?? .distantPast)
             })?.id
+            let reopenNotes = settings.reopenNotesOnLaunch
             loadedNotes.forEach { note in
-                createNote(note, activate: false, scheduleSave: false, initiallyVisible: note.isOpen)
+                createNote(
+                    note,
+                    activate: false,
+                    scheduleSave: false,
+                    initiallyVisible: reopenNotes && note.isOpen
+                )
             }
             lastFocusedNoteID = lastEditedID
         }
@@ -308,6 +322,11 @@ final class NoteManager {
             note.isArchived = true
             note.isOpen = false
             return note
+        }
+
+        if notePayload.isEmpty && archivePayload.isEmpty && didFailToLoadStoredNotes {
+            NSLog("PKbrain: sauvegarde annulée : les notes stockées n'ont pas pu être chargées")
+            return
         }
 
         let state = SavedState(

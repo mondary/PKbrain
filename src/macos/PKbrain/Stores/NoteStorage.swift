@@ -50,10 +50,26 @@ final class NoteStorage {
         canonicalizeMarkdownStateIfNeeded()
     }
 
+    /// Vrai si des notes Markdown existent sur disque, même si elles n'ont pas
+    /// pu être chargées. Sert de garde-fou : on ne remplace jamais un stockage
+    /// non vide par un état vide.
+    var hasMarkdownNotesOnDisk: Bool {
+        let files = (try? fileManager.contentsOfDirectory(at: notesDirectory, includingPropertiesForKeys: nil)) ?? []
+        return files.contains { $0.pathExtension.lowercased() == "md" }
+    }
+
     func loadState() -> SavedState {
         // Preferred format: one Markdown file per note, one sibling JSON file for versions.
         if let state = loadFromMarkdownFiles() {
             return state
+        }
+
+        // Si des notes existent sur disque mais n'ont pas pu être lues, ne pas
+        // retomber sur le JSON historique : une sauvegarde ultérieure écraserait
+        // les vraies notes.
+        if hasMarkdownNotesOnDisk {
+            NSLog("PKbrainMac: des notes Markdown existent mais n'ont pas pu être chargées; état vide renvoyé sans toucher au disque")
+            return SavedState()
         }
 
         // Fallback: legacy JSON (only if markdown storage is empty).
@@ -216,17 +232,38 @@ final class NoteStorage {
             }
 
             // Deduplicate by UUID in case multiple files exist for the same note (e.g. title slug changed).
+            // Un seul fichier illisible suffit à refuser le chargement : sinon une
+            // sauvegarde canonique pourrait considérer les fichiers non lus comme
+            // orphelins et les supprimer.
             var notesByID: [UUID: NoteData] = [:]
+            var unreadableNoteFiles = 0
             for url in noteFiles {
-                if let note = try? readNoteMarkdown(from: url) {
+                do {
+                    let note = try readNoteMarkdown(from: url)
                     notesByID[note.id] = merge(existing: notesByID[note.id], incoming: note)
+                } catch {
+                    unreadableNoteFiles += 1
+                    NSLog("PKbrainMac: lecture impossible de %@: %@", url.lastPathComponent, error.localizedDescription)
                 }
             }
             var trashByID: [UUID: TrashedNote] = [:]
+            var unreadableTrashFiles = 0
             for url in trashFiles {
-                if let item = try? readTrashedMarkdown(from: url) {
+                do {
+                    let item = try readTrashedMarkdown(from: url)
                     trashByID[item.id] = merge(existing: trashByID[item.id], incoming: item)
+                } catch {
+                    unreadableTrashFiles += 1
+                    NSLog("PKbrainMac: lecture impossible de %@: %@", url.lastPathComponent, error.localizedDescription)
                 }
+            }
+            guard unreadableNoteFiles == 0, unreadableTrashFiles == 0 else {
+                NSLog(
+                    "PKbrainMac: %d note(s) et %d élément(s) de corbeille illisibles; chargement annulé, fichiers laissés intacts",
+                    unreadableNoteFiles,
+                    unreadableTrashFiles
+                )
+                return nil
             }
             let trash = deduplicateTrash(Array(trashByID.values))
             let trashSignatures = Set(trash.map { readableSignature(title: $0.note.title, content: $0.note.content) })
@@ -246,48 +283,61 @@ final class NoteStorage {
         let noteIDs = Set(state.notes.map(\.id))
         let trashIDs = Set(state.trash.map(\.id))
 
-        // Notes
+        // Notes : écrire d'abord la nouvelle version (atomique), puis retirer
+        // les anciens fichiers de slug. Un échec d'écriture ne détruit donc
+        // jamais la seule copie existante.
         for note in state.notes {
-            // Remove any previous files for this UUID (old slugs).
-            try removeFiles(matchingUUID: note.id, in: notesDirectory)
             let url = markdownURL(for: note, in: notesDirectory, usedNames: usedNoteNames)
             usedNoteNames.insert(url.lastPathComponent)
             let text = serialize(note: note)
             try text.write(to: url, atomically: true, encoding: .utf8)
             try saveVersions(note.versions, forMarkdownURL: url)
+            try removeOldFiles(matchingUUID: note.id, excluding: url, in: notesDirectory)
         }
         try pruneMarkdownFiles(excludingIDs: noteIDs, in: notesDirectory)
 
         // Trash
         for trashed in state.trash {
-            try removeFiles(matchingUUID: trashed.id, in: trashDirectory)
             let url = markdownURL(for: trashed.note, in: trashDirectory, usedNames: usedTrashNames)
             usedTrashNames.insert(url.lastPathComponent)
             let text = serialize(trashed: trashed)
             try text.write(to: url, atomically: true, encoding: .utf8)
             try saveVersions(trashed.note.versions, forMarkdownURL: url)
+            try removeOldFiles(matchingUUID: trashed.id, excluding: url, in: trashDirectory)
         }
         try pruneMarkdownFiles(excludingIDs: trashIDs, in: trashDirectory)
     }
 
-    private func removeFiles(matchingUUID id: UUID, in directory: URL) throws {
+    private func removeOldFiles(matchingUUID id: UUID, excluding currentURL: URL, in directory: URL) throws {
         let files = try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-        let markdownNeedle = "--\(id.uuidString).md"
-        let versionsNeedle = "--\(id.uuidString).versions.json"
+        let excludedPath = currentURL.standardizedFileURL.path
         for url in files {
-            if url.lastPathComponent.hasSuffix(markdownNeedle) || url.lastPathComponent.hasSuffix(versionsNeedle) {
-                try? fileManager.removeItem(at: url)
-                continue
-            }
+            guard url.standardizedFileURL.path != excludedPath else { continue }
 
-            guard url.pathExtension.lowercased() == "md",
-                  let raw = try? String(contentsOf: url, encoding: .utf8) else {
-                continue
+            let isOlderSlug = url.lastPathComponent.hasSuffix("--\(id.uuidString).md")
+            let isLegacyVersions = url.lastPathComponent.hasSuffix("--\(id.uuidString).versions.json")
+            var matches = isOlderSlug || isLegacyVersions
+            if !matches,
+               url.pathExtension.lowercased() == "md",
+               let raw = try? String(contentsOf: url, encoding: .utf8) {
+                let (frontMatter, _) = parseFrontMatter(raw)
+                matches = frontMatter["id"] == id.uuidString
             }
-            let (frontMatter, _) = parseFrontMatter(raw)
-            guard frontMatter["id"] == id.uuidString else { continue }
-            try? fileManager.removeItem(at: versionsURL(forMarkdownURL: url))
-            try? fileManager.removeItem(at: url)
+            guard matches else { continue }
+
+            do {
+                if url.pathExtension.lowercased() == "md" {
+                    try quarantineFile(url, versionsURL: versionsURL(forMarkdownURL: url), from: directory)
+                } else {
+                    try quarantineRawFile(url, from: directory)
+                }
+            } catch {
+                NSLog(
+                    "PKbrainMac: mise en quarantaine impossible pour %@ (fichier conservé): %@",
+                    url.lastPathComponent,
+                    error.localizedDescription
+                )
+            }
         }
     }
 
@@ -295,11 +345,20 @@ final class NoteStorage {
         let baseName = slugify(note.title)
         var candidate = "\(baseName).md"
         var index = 2
-        while usedNames.contains(candidate) {
+        while usedNames.contains(candidate) || existingFileBelongsToAnotherNote(candidate, id: note.id, in: directory) {
             candidate = "\(baseName)-\(index).md"
             index += 1
         }
         return directory.appendingPathComponent(candidate)
+    }
+
+    private func existingFileBelongsToAnotherNote(_ fileName: String, id: UUID, in directory: URL) -> Bool {
+        let url = directory.appendingPathComponent(fileName)
+        guard fileManager.fileExists(atPath: url.path) else { return false }
+        guard let raw = try? String(contentsOf: url, encoding: .utf8) else { return true }
+        let (frontMatter, _) = parseFrontMatter(raw)
+        guard let rawID = frontMatter["id"], let existingID = UUID(uuidString: rawID) else { return true }
+        return existingID != id
     }
 
     private func versionsURL(forMarkdownURL markdownURL: URL) -> URL {
@@ -431,9 +490,64 @@ final class NoteStorage {
                   !ids.contains(id) else {
                 continue
             }
-            try? fileManager.removeItem(at: versionsURL(forMarkdownURL: url))
-            try? fileManager.removeItem(at: url)
+            // Ne jamais effacer un fichier de note : le déplacer dans une
+            // quarantaine datée permet de récupérer une suppression erronée.
+            do {
+                try quarantineFile(url, versionsURL: versionsURL(forMarkdownURL: url), from: directory)
+            } catch {
+                NSLog(
+                    "PKbrainMac: mise en quarantaine impossible pour %@ (fichier conservé): %@",
+                    url.lastPathComponent,
+                    error.localizedDescription
+                )
+            }
         }
+    }
+
+    private func quarantineFile(_ markdownURL: URL, versionsURL: URL, from directory: URL) throws {
+        let targetDirectory = try quarantineDirectory(for: directory)
+        let markdownTarget = uniqueFileURL(in: targetDirectory, fileName: markdownURL.lastPathComponent)
+        try fileManager.moveItem(at: markdownURL, to: markdownTarget)
+        if fileManager.fileExists(atPath: versionsURL.path) {
+            let versionsTarget = uniqueFileURL(in: targetDirectory, fileName: versionsURL.lastPathComponent)
+            try fileManager.moveItem(at: versionsURL, to: versionsTarget)
+        }
+        NSLog("PKbrainMac: fichier de note déplacé vers la quarantaine %@", markdownTarget.path)
+    }
+
+    private func quarantineRawFile(_ url: URL, from directory: URL) throws {
+        let targetDirectory = try quarantineDirectory(for: directory)
+        let target = uniqueFileURL(in: targetDirectory, fileName: url.lastPathComponent)
+        try fileManager.moveItem(at: url, to: target)
+        NSLog("PKbrainMac: fichier déplacé vers la quarantaine %@", target.path)
+    }
+
+    private func quarantineDirectory(for directory: URL) throws -> URL {
+        let root = directory.deletingLastPathComponent()
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        let stamp = formatter.string(from: Date())
+        let target = root.appendingPathComponent("Archive", isDirectory: true)
+            .appendingPathComponent("Pruned", isDirectory: true)
+            .appendingPathComponent(stamp, isDirectory: true)
+            .appendingPathComponent(directory.lastPathComponent, isDirectory: true)
+        try fileManager.createDirectory(at: target, withIntermediateDirectories: true)
+        return target
+    }
+
+    private func uniqueFileURL(in directory: URL, fileName: String) -> URL {
+        var candidate = directory.appendingPathComponent(fileName)
+        guard fileManager.fileExists(atPath: candidate.path) else { return candidate }
+        let base = (fileName as NSString).deletingPathExtension
+        let ext = (fileName as NSString).pathExtension
+        var index = 2
+        while fileManager.fileExists(atPath: candidate.path) {
+            let name = ext.isEmpty ? "\(base)-\(index)" : "\(base)-\(index).\(ext)"
+            candidate = directory.appendingPathComponent(name)
+            index += 1
+        }
+        return candidate
     }
 
     private func serialize(note: NoteData, extraFrontMatter: [String: String] = [:]) -> String {

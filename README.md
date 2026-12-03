@@ -3,7 +3,7 @@
 
 ![Project icon](icon.png)
 
-version **2026.11.13** — [Changelog](CHANGELOG.md)
+version **2026.12.3** — [Changelog](CHANGELOG.md)
 
 [🇫🇷 FR](README.md) · [🇬🇧 EN](README_en.md)
 
@@ -137,13 +137,14 @@ version **2026.11.13** — [Changelog](CHANGELOG.md)
 - Gestion fenêtres:
   - comportement natif palette flottante
   - restauration focus fenêtre après palette
-  - persistance notes ouvertes/fermées au relaunch (seules les notes ouvertes se rouvrent)
+  - notes masquées au lancement par défaut ; l'option « Rouvrir les notes au lancement » restaure les notes qui étaient ouvertes
 - App séparée:
   - `PKwindowsManagement/` contient l’outil standalone de gestion de fenêtres
   - lancement: `cd ../PKwindowsManagement && swift run`
   - cible dédiée pour tester les raccourcis de snap hors de `PKbrain`
 - Menubar native:
   - actions rapides
+  - clic sur l'icône du Dock : afficher / masquer toutes les notes ; clic droit : même bascule avec libellé cohérent
   - entrée dédiée: afficher le tiroir presse-papiers
   - accès settings/about/restart/quit
 - Refactor repo:
