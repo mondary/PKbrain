@@ -5,6 +5,20 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.4] - 2026-12-03
+
+### Fixed
+- Protection des notes : un chargement partiel ou illisible ne peut plus être sauvegardé comme un état vide ; les fichiers remplacés ou orphelins sont déplacés dans `Archive/Pruned/<date>/` au lieu d’être supprimés.
+- Icône du Dock : suppression du voile rosé appliqué aux builds Dev.
+
+### Changed
+- Clic sur l’icône du Dock : afficher / masquer toutes les notes ; menu contextuel aligné sur « Afficher toutes les notes » / « Masquer toutes les notes ».
+- Nouveau réglage « Rouvrir les notes au lancement », désactivé par défaut : PKbrain démarre avec les notes masquées.
+- Page de promotion mise à jour avec le nouveau comportement de lancement.
+
+### Note pour Mika
+Les notes ne s’ouvrent plus automatiquement au lancement : c’est le nouveau comportement par défaut. Pour retrouver l’ancien comportement, active « Rouvrir les notes au lancement » dans Réglages > Général.
+
 ## [2026.12.3] - 2026-12-03
 
 ### Fixed
