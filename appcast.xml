@@ -23,5 +23,14 @@
         <description><![CDATA[<h4>Added</h4><ul><li>Initialisation agent-ready du dépôt (skill `-pk-init`) : entrées `.env.*` et `.tmp-*` complétées dans le `.gitignore` (les symlinks `.agent`/`.inspi` étaient déjà en place).</li></ul>]]></description>
         <enclosure url="https://github.com/mondary/PKbrain/releases/download/v2026.11.2/PKbrain-2026.11.2.dmg" type="application/octet-stream" sparkle:edSignature="MWPZGYlPlkMwSXcd11mDn7UJkZZAyQbWBlKpN/PyQNhLkG6O+e/nJ0P1HYxU92twFYLMSkNwLAsAC/XUARgyBw==" length="7630822" />
       </item>
+      <item>
+        <title>PKbrain 2026.12.4</title>
+        <pubDate>Thu, 03 Dec 2026 12:46:15 +0000</pubDate>
+        <sparkle:version>1796300581</sparkle:version>
+        <sparkle:shortVersionString>2026.12.4</sparkle:shortVersionString>
+        <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+        <description><![CDATA[<h4>Fixed</h4><ul><li>Protection des notes : un chargement partiel ou illisible ne peut plus être sauvegardé comme un état vide ; les fichiers remplacés ou orphelins sont déplacés dans `Archive/Pruned/&lt;date&gt;/` au lieu d’être supprimés.</li><li>Icône du Dock : suppression du voile rosé appliqué aux builds Dev.</li></ul><h4>Changed</h4><ul><li>Clic sur l’icône du Dock : afficher / masquer toutes les notes ; menu contextuel aligné sur « Afficher toutes les notes » / « Masquer toutes les notes ».</li><li>Nouveau réglage « Rouvrir les notes au lancement », désactivé par défaut : PKbrain démarre avec les notes masquées.</li><li>Page de promotion mise à jour avec le nouveau comportement de lancement.</li></ul><h4>Note pour Mika</h4><p>Les notes ne s’ouvrent plus automatiquement au lancement : c’est le nouveau comportement par défaut. Pour retrouver l’ancien comportement, active « Rouvrir les notes au lancement » dans Réglages &gt; Général.</p>]]></description>
+        <enclosure url="https://github.com/mondary/PKbrain/releases/download/v2026.12.4/PKbrain-2026.12.4.dmg" type="application/octet-stream" sparkle:edSignature="aw9S2pdEIFp0JFxnLne6k8MCHLhtz7C918IWoflX4iuXE+/LwH6jRmykA2t2t8IWqjZ/m+MF2JAv7eZO5pf4AA==" length="6904431" />
+      </item>
   </channel>
 </rss>
