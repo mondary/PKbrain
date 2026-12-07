@@ -68,10 +68,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cp appcast-dev.xml "$RUNNER_TEMP/appcast-dev.xml"
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git fetch origin main
+          git checkout -B appcast-dev origin/main
+          cp "$RUNNER_TEMP/appcast-dev.xml" appcast-dev.xml
           git add appcast-dev.xml
           git commit -m "MAJ: appcast dev PKbrain" || exit 0
-          git fetch origin main
-          git rebase origin/main
           git push "https://x-access-token:${GH_TOKEN}@github.com/mondary/PKbrain.git" HEAD:main
