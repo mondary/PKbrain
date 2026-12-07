@@ -5,6 +5,14 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.24] - 2026-12-07
+
+### Added
+- Menu « Sticker toutes les notes » avec sous-menu haut, bas, gauche, droite, dans le menu de la barre des menus, le menu Fenêtre et le menu du Dock.
+
+### Fixed
+- Les languettes restent à leur bord quand PKwindowsManagement recentre toutes les fenêtres : leur position est verrouillée après un déplacement externe.
+
 ## [2026.12.23] - 2026-12-07
 
 ### Added
