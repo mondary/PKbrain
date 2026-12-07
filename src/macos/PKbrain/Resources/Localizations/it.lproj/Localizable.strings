@@ -462,6 +462,7 @@
 "widgets.setup" = "Apri Aa in una nota e consenti la condivisione. Aggiungi PKbrain tramite Modifica widget sulla scrivania e scegli la nota.";
 "widgets.privacy" = "Vengono copiate solo le note autorizzate. Le note archiviate o eliminate vengono rimosse. I file Markdown originali non cambiano.";
 "dock_note" = "Attacca questa nota a un bordo";
+"title_bar_dock_hint" = "Doppio clic a sinistra: attacca a sinistra; a destra: attacca a destra.";
 "dock_note_left" = "Attacca al bordo sinistro";
 "dock_note_right" = "Attacca al bordo destro";
 "detach_note" = "Stacca la nota";

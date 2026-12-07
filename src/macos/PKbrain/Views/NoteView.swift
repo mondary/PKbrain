@@ -120,6 +120,7 @@ struct NoteView: View {
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
         .contentShape(Rectangle())
+        .help(localizedString("title_bar_dock_hint"))
         .contextMenu {
             Button(localizedString("dock_note_left")) { onDock(.left) }
             Button(localizedString("dock_note_right")) { onDock(.right) }

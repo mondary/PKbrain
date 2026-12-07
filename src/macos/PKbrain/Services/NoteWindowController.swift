@@ -205,25 +205,21 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         RunLoop.main.add(timer, forMode: .common)
     }
 
-    /// A double-click anywhere on the title bar (except the editable title
-    /// itself) sticks the note to a random side. A single click on its tab
+    /// A double-click on the title bar sticks the note to the matching side:
+    /// left half docks left, right half docks right. A single click on its tab
     /// already brings it back to the center.
     private func installDoubleClickDock() {
         doubleClickMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
             guard let self, self.allowsDocking, event.window === self.window,
-                  event.clickCount == 2, let content = self.window?.contentView
+                  event.clickCount == 2, let content = self.window?.contentView,
+                  let window = self.window, let screen = window.screen ?? NSScreen.main
             else { return event }
             let location = event.locationInWindow
             guard location.y >= content.bounds.height - 44 else { return event }
-            self.dockRandomly()
+            let side: NoteEdgePlacement.Side = location.x < content.bounds.midX ? .left : .right
+            self.dock(side, on: screen, centerY: window.frame.midY)
             return nil
         }
-    }
-
-    private func dockRandomly() {
-        guard let window, let screen = window.screen ?? NSScreen.main else { return }
-        let side: NoteEdgePlacement.Side = Bool.random() ? .left : .right
-        dock(side, on: screen, centerY: window.frame.midY)
     }
 
     private static func nearEdge(_ point: NSPoint, of screen: NSScreen, margin: CGFloat) -> NoteEdgePlacement.Side? {

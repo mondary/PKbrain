@@ -463,6 +463,7 @@
 "widgets.setup" = "Dans une note, ouvrez Aa et autorisez son partage. Ajoutez ensuite PKbrain via Modifier les widgets sur le bureau et choisissez la note.";
 "widgets.privacy" = "Seules les notes autorisées sont copiées dans l’espace partagé. Les notes archivées ou supprimées en sont retirées. Les fichiers Markdown originaux restent inchangés.";
 "dock_note" = "Coller cette note à un bord";
+"title_bar_dock_hint" = "Double-clic à gauche : coller à gauche ; à droite : coller à droite.";
 "dock_note_left" = "Coller au bord gauche";
 "dock_note_right" = "Coller au bord droit";
 "detach_note" = "Détacher la note";
