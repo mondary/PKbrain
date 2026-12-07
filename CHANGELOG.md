@@ -5,6 +5,16 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.23] - 2026-12-07
+
+### Added
+- Collage des notes en bas (et en haut) de l’écran, avec languette horizontale, boutons et menu dédiés.
+- Double-clic au centre de la barre d’actions pour coller la note en bas.
+- Indicateur ▼/▲ dans le menu de la barre des menus pour les notes collées en bas ou en haut.
+
+### Fixed
+- Les languettes ne sont plus considérées comme des fenêtres par le gestionnaire de fenêtres (sous-rôle Accessibility flottant) : « centrer toutes les fenêtres » ne les déplace plus.
+
 ## [2026.12.22] - 2026-12-07
 
 ### Fixed
