@@ -3,7 +3,7 @@
 
 ![Project icon](icon.png)
 
-version **2026.12.25** — [Changelog](CHANGELOG.md)
+version **2026.12.26** — [Changelog](CHANGELOG.md)
 
 [🇫🇷 FR](README.md) · [🇬🇧 EN](README_en.md)
 
