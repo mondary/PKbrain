@@ -3,7 +3,7 @@
 
 ![Project icon](icon.png)
 
-version **2026.12.6** — [Changelog](CHANGELOG.md)
+version **2026.12.9** — [Changelog](CHANGELOG.md)
 
 [🇬🇧 EN](README_en.md) · [🇫🇷 FR](README.md)
 
@@ -16,6 +16,7 @@ version **2026.12.6** — [Changelog](CHANGELOG.md)
 ![PKClipboard — per-application history, clipboard and notes together](store/website/assets/library.png)
 
 ## ✅ Features
+- **Individual edge tabs**: drag a note by its title bar to the left or right edge, or choose a side from the menu next to its title. Drag its colored tab up or down or across to the other side. Click it or pull it inward to return the note to the center. The side, display, and height are remembered.
 - Native macOS port (SwiftUI/AppKit) inspired by PKbrain lineage.
 - Command palette (`Cmd+K`) with:
   - title/content search

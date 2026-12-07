@@ -3,7 +3,7 @@
 
 ![Project icon](icon.png)
 
-version **2026.12.6** — [Changelog](CHANGELOG.md)
+version **2026.12.9** — [Changelog](CHANGELOG.md)
 
 [🇫🇷 FR](README.md) · [🇬🇧 EN](README_en.md)
 
@@ -16,6 +16,7 @@ version **2026.12.6** — [Changelog](CHANGELOG.md)
 ![PKClipboard — historique par application, historique et notes réunis](store/website/assets/library.png)
 
 ## ✅ Fonctionnalités
+- **Languettes latérales par note** : glissez une note par sa barre de titre jusqu’au bord gauche ou droit, ou choisissez le bord dans le menu à droite du titre. Faites glisser sa languette colorée pour régler sa hauteur ou changer de côté. Un clic ou un glissement vers l’intérieur ramène la note au centre. Le côté, l’écran et la hauteur sont mémorisés.
 - Port natif macOS (SwiftUI/AppKit) inspiré de Jorts.
 - Palette de commandes (`Cmd+K`) avec:
   - recherche titre/contenu

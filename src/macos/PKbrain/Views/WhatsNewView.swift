@@ -75,16 +75,18 @@ struct WhatsNewSheet: View {
         }
     }
 
-    private var baseVersion: String {
-        version.split(separator: "-").first.map(String.init) ?? version
-    }
-
     private var section: String? {
         WhatsNewProvider.section(for: version)
     }
 
     private var releaseURL: URL {
-        URL(string: "https://github.com/mondary/PKbrain/releases/tag/v\(baseVersion)") ?? ProjectLinks.github
+        let releases = ProjectLinks.github.appendingPathComponent("releases")
+        let channel = Bundle.main.object(forInfoDictionaryKey: "PKbrainBuildChannel") as? String
+        if channel == "dev" || version.contains("-dev") {
+            return releases.appendingPathComponent("tag/dev")
+        }
+        guard channel == "release", !version.isEmpty else { return releases }
+        return releases.appendingPathComponent("tag/v\(version)")
     }
 
     var body: some View {

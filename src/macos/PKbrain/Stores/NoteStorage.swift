@@ -446,6 +446,7 @@ final class NoteStorage {
         existing.macFrameVersion = incoming.macFrameVersion
         existing.isArchived = incoming.isArchived
         existing.isOpen = incoming.isOpen
+        existing.edgePlacement = incoming.edgePlacement
         return existing
     }
 
@@ -564,6 +565,11 @@ final class NoteStorage {
         ]
         if note.isArchived { metadata["archived"] = "true" }
         if !note.isOpen { metadata["isOpen"] = "false" }
+        if let placement = note.edgePlacement {
+            metadata["edgeSide"] = placement.side.rawValue
+            metadata["edgeFraction"] = String(placement.fraction)
+            metadata["edgeDisplay"] = String(placement.displayID)
+        }
         if let x = note.x { metadata["x"] = String(x) }
         if let y = note.y { metadata["y"] = String(y) }
         for (k, v) in extraFrontMatter {
@@ -679,6 +685,11 @@ final class NoteStorage {
         )
         if let idString = frontMatter["id"], let id = UUID(uuidString: idString) {
             note.id = id
+        }
+        if let side = NoteEdgePlacement.Side(rawValue: frontMatter["edgeSide"] ?? ""),
+           let fraction = Double(frontMatter["edgeFraction"] ?? ""), fraction.isFinite,
+           let displayID = UInt32(frontMatter["edgeDisplay"] ?? "") {
+            note.edgePlacement = NoteEdgePlacement(side: side, fraction: fraction, displayID: displayID)
         }
         return note
     }

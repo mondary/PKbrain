@@ -13,6 +13,7 @@ struct NoteView: View {
     let onNew: () -> Void
     let onDelete: () -> Void
     let onArchive: () -> Void
+    let onDock: (NoteEdgePlacement.Side) -> Void
     let onSave: () -> Void
     let onShowEmoji: () -> Void
     let onShowList: () -> Void
@@ -87,9 +88,20 @@ struct NoteView: View {
             .frame(maxWidth: 420)
             .focused($focus, equals: .title)
 
-            // Keep symmetry so the title stays centered.
-            Color.clear
+            if mode == .normal {
+                Menu {
+                    Button(localizedString("dock_note_left")) { onDock(.left) }
+                    Button(localizedString("dock_note_right")) { onDock(.right) }
+                } label: {
+                    Image(systemName: "rectangle.righthalf.inset.filled")
+                }
+                .menuStyle(.borderlessButton)
                 .frame(width: 44, height: 26)
+                .accessibilityLabel(localizedString("dock_note"))
+                .help(localizedString("dock_note"))
+            } else {
+                Color.clear.frame(width: 44, height: 26)
+            }
         }
         .padding(.top, 13)
         .padding(.horizontal, 12)

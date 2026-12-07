@@ -461,3 +461,7 @@
 "widgets.unavailable" = "Esta compilación no incluye la extensión de widgets configurada y firmada. Los widgets requieren WidgetKit con un App Group compartido (macOS 14+).";
 "widgets.setup" = "Abre Aa en una nota y permite compartirla. Añade PKbrain desde Editar widgets en el escritorio y elige la nota.";
 "widgets.privacy" = "Solo se copian las notas autorizadas. Las archivadas o eliminadas se retiran del espacio compartido. Los archivos Markdown originales no cambian.";
+"dock_note" = "Pegar esta nota a un borde";
+"dock_note_left" = "Pegar al borde izquierdo";
+"dock_note_right" = "Pegar al borde derecho";
+"edge_tab_hint" = "Arrastra la pestaña para moverla. Haz clic o tira de ella hacia dentro para volver al centro.";

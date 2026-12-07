@@ -14,6 +14,7 @@ enum DeckSide: CaseIterable {
 }
 
 extension Notification.Name {
+    static let pkbrainNoteEdgeChanged = Notification.Name("PKbrain.noteEdgeChanged")
     static let pkbrainNoteDeckDetach = Notification.Name("PKbrain.noteDeckDetach")
     static let pkbrainNoteDeckRestore = Notification.Name("PKbrain.noteDeckRestore")
 }
@@ -32,6 +33,9 @@ final class EdgeDeckManager {
         self.onNoteSelected = onNoteSelected
         self.onNewNote = onNewNote
         rebuild()
+        NotificationCenter.default.addObserver(forName: .pkbrainNoteEdgeChanged, object: nil, queue: .main) { [weak self] _ in
+            self?.rebuild()
+        }
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil,

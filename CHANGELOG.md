@@ -5,6 +5,23 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.9] - 2026-12-07
+
+### Fixed
+- « Rechercher les mises à jour » explique désormais clairement quand la build installée est en avance sur le canal, avec un accès direct à la page Dev.
+- Les builds Dev locales portent un numéro technique immédiatement inférieur au prochain build publié, pour qu’une mise à jour publiée soit réellement proposée.
+- Le déploiement Dev se déclenche aussi depuis une branche `release/**`, plus seulement `dev`.
+
+## [2026.12.8] - 2026-12-07
+
+### Fixed
+- Dans les Nouveautés d’une build Dev, « Voir sur GitHub » ouvre la préversion `dev` au lieu de demander un tag Stable inexistant.
+
+## [2026.12.7] - 2026-12-07
+
+### Added
+- Ancrage individuel des notes à gauche ou à droite, depuis leur titre ou par glisser-déposer. Chaque languette garde sa couleur et sa hauteur ; un clic ou un glissement vers l’intérieur ramène la note au centre avec une animation adaptée au réglage « Réduire les animations ».
+
 ## [2026.12.6] - 2026-12-03
 
 ### Note pour MIKA

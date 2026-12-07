@@ -16,8 +16,16 @@ if [[ -z "$APP_VERSION" ]]; then
 fi
 # Build dev : suffixe -dev + CFBundleVersion epoch pour que Sparkle ordonne
 # Dev et Stable entre eux (pattern PKmonitor).
-MARKETING_VERSION="$APP_VERSION-dev.$(date -u +%H%M)"
+# Version technique alignée sur le feed Dev publié +1 : un build local de test
+# n'est pas « en avance » sur le prochain build publié, donc « Rechercher les
+# mises à jour » peut réellement proposer le Dev publié dès qu'il existe.
 BUILD_VERSION="$(date +%s)"
+PUBLISHED_DEV_FEED="${PKBRAIN_DEV_FEED:-https://raw.githubusercontent.com/mondary/PKbrain/main/appcast-dev.xml}"
+PUBLISHED_DEV_BUILD="$(curl -fsSL --max-time 8 "$PUBLISHED_DEV_FEED" 2>/dev/null | sed -nE 's#.*<sparkle:version>([0-9]+)</sparkle:version>.*#\1#p' | head -1)"
+if [[ -n "$PUBLISHED_DEV_BUILD" && "$PUBLISHED_DEV_BUILD" =~ ^[0-9]+$ ]]; then
+  BUILD_VERSION="$((PUBLISHED_DEV_BUILD + 1))"
+fi
+MARKETING_VERSION="$APP_VERSION-dev.$(date -u +%H%M)"
 
 REPO_ROOT="$ROOT_DIR"
 DIST_DIR="$REPO_ROOT/releases"

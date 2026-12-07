@@ -9,6 +9,13 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
     private let onBecameKey: (UUID) -> Void
     private var cancellables: Set<AnyCancellable> = []
     private var isClosingProgrammatically = false
+    private let allowsDocking: Bool
+    private var edgeTab: NoteEdgeTab?
+    private var moveTimer: Timer?
+
+    var presentationIsVisible: Bool {
+        edgeTab?.isVisible ?? (window?.isVisible == true && window?.isMiniaturized == false)
+    }
 
     init(
         document: NoteDocument,
@@ -16,6 +23,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         onNew: @escaping () -> Void,
         onDelete: @escaping () -> Void,
         onArchive: @escaping () -> Void = {},
+        onDock: @escaping (NoteEdgePlacement.Side) -> Void = { _ in },
         onSave: @escaping () -> Void,
         onShowEmoji: @escaping () -> Void,
         onShowList: @escaping () -> Void,
@@ -30,6 +38,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         self.noteDocument = document
         self.onDocumentChanged = onDocumentChanged
         self.onBecameKey = onBecameKey
+        allowsDocking = mode == .normal
 
         let rootView = NoteView(
             document: document,
@@ -37,6 +46,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
             onNew: onNew,
             onDelete: onDelete,
             onArchive: onArchive,
+            onDock: onDock,
             onSave: onSave,
             onShowEmoji: onShowEmoji,
             onShowList: onShowList,
@@ -114,6 +124,12 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
             .store(in: &cancellables)
 
         applyPinned(document.pinned)
+        NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
+            .sink { [weak self] _ in
+                guard let self, self.edgeTab?.isVisible == true else { return }
+                self.showEdgeTab()
+            }
+            .store(in: &cancellables)
     }
 
     required init?(coder: NSCoder) {
@@ -162,6 +178,103 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         noteDocument.updateFrame(window.frame)
     }
 
+    func windowWillMove(_ notification: Notification) {
+        guard allowsDocking, edgeTab == nil, moveTimer == nil,
+              NSEvent.pressedMouseButtons & 1 != 0, let original = window?.frame else { return }
+        // AppKit runs its own title-bar tracking loop. Commit only on release,
+        // so moving past an edge or across displays never docks mid-drag.
+        let timer = Timer(timeInterval: 0.04, repeats: true) { [weak self] timer in
+            guard NSEvent.pressedMouseButtons & 1 == 0 else { return }
+            timer.invalidate()
+            self?.moveTimer = nil
+            let point = NSEvent.mouseLocation
+            guard let self, let window = self.window, window.isVisible, window.frame != original,
+                  let screen = NSScreen.atNotePointer(point),
+                  let side = Self.nearEdge(point, of: screen, margin: 20) else { return }
+            self.dock(side, on: screen, centerY: point.y)
+        }
+        moveTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    private static func nearEdge(_ point: NSPoint, of screen: NSScreen, margin: CGFloat) -> NoteEdgePlacement.Side? {
+        if point.x <= screen.visibleFrame.minX + margin { return .left }
+        if point.x >= screen.visibleFrame.maxX - margin { return .right }
+        return nil
+    }
+
+    func dock(_ side: NoteEdgePlacement.Side, on screen: NSScreen, centerY: CGFloat) {
+        guard allowsDocking, let window else { return }
+        var placement = NoteEdgePlacement(side: side, fraction: 0, displayID: screen.noteDisplayID)
+        placement.place(centerY: centerY, in: screen.visibleFrame)
+        let start = edgeTab?.frame ?? window.frame
+        let wasFree = noteDocument.edgePlacement == nil
+        if noteDocument.edgePlacement?.side != side {
+            edgeTab?.orderOut(nil)
+            edgeTab = nil
+        }
+        noteDocument.edgePlacement = placement
+        let tab = tabForPlacement(placement)
+        tab.setFrame(start, display: false)
+        tab.orderFrontRegardless()
+        window.orderOut(nil)
+        tab.slide(to: placement.tabFrame(in: screen.visibleFrame))
+        if wasFree { notifyDeck() }
+    }
+
+    private func tabForPlacement(_ placement: NoteEdgePlacement) -> NoteEdgeTab {
+        if let edgeTab { return edgeTab }
+        let tab = NoteEdgeTab(document: noteDocument, side: placement.side)
+        tab.onOpen = { [weak self] in self?.detachToCenter() }
+        tab.onDrop = { [weak self] point, centerY in
+            guard let self, let screen = NSScreen.atNotePointer(point) else { return }
+            if let side = Self.nearEdge(point, of: screen, margin: 66) {
+                self.dock(side, on: screen, centerY: centerY)
+            } else {
+                self.detachToCenter(on: screen)
+            }
+        }
+        edgeTab = tab
+        return tab
+    }
+
+    private func placementScreen(_ placement: NoteEdgePlacement) -> NSScreen? {
+        NSScreen.screens.first { $0.noteDisplayID == placement.displayID } ?? NSScreen.main
+    }
+
+    func showEdgeTab() {
+        guard allowsDocking, let placement = noteDocument.edgePlacement,
+              let screen = placementScreen(placement) else { return }
+        let tab = tabForPlacement(placement)
+        tab.setFrame(placement.tabFrame(in: screen.visibleFrame), display: true)
+        tab.orderFrontRegardless()
+    }
+
+    func detachToCenter(on screen: NSScreen? = nil) {
+        guard let placement = noteDocument.edgePlacement, let window,
+              let area = (screen ?? placementScreen(placement))?.visibleFrame else { return }
+        let size = NSSize(width: min(window.frame.width, area.width), height: min(window.frame.height, area.height))
+        let target = NSRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2,
+                            width: size.width, height: size.height)
+        if edgeTab?.isVisible == true { edgeTab?.slide(to: target) }
+        window.setFrame(target, display: true)
+        noteDocument.edgePlacement = nil
+        window.makeKeyAndOrderFront(nil)
+        edgeTab?.orderOut(nil)
+        edgeTab = nil
+        NSApp.activate(ignoringOtherApps: true)
+        notifyDeck()
+    }
+
+    func hidePresentation() {
+        window?.orderOut(nil)
+        edgeTab?.orderOut(nil)
+    }
+
+    private func notifyDeck() {
+        NotificationCenter.default.post(name: .pkbrainNoteEdgeChanged, object: noteDocument.id)
+    }
+
     func windowDidBecomeKey(_ notification: Notification) {
         noteDocument.isFocused = true
         onBecameKey(noteDocument.id)
@@ -187,6 +300,9 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
     }
 
     func closeForRemoval() {
+        moveTimer?.invalidate()
+        edgeTab?.orderOut(nil)
+        edgeTab = nil
         isClosingProgrammatically = true
         window?.delegate = nil
         close()

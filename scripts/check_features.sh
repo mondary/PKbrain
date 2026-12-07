@@ -19,6 +19,11 @@ swiftc -swift-version 5 -sdk "$SDK" -whole-module-optimization -Onone \
   Tests/WidgetAndDrawerChecks.swift -o "$SCRATCH/checks"
 "$SCRATCH/checks"
 swiftc -swift-version 5 -sdk "$SDK" -whole-module-optimization -Onone \
+  src/macos/PKbrain/Models/{NoteData,NoteTheme,NoteVersion,FontFamily,RandomContent,NoteDocument,SavedState}.swift \
+  src/macos/PKbrain/Support/Comparable+Clamp.swift src/macos/PKbrain/Stores/NoteStorage.swift \
+  Tests/NoteEdgeChecks.swift -o "$SCRATCH/checks"
+"$SCRATCH/checks" "$SCRATCH"
+swiftc -swift-version 5 -sdk "$SDK" -whole-module-optimization -Onone \
   src/macos/PKbrain/Models/DrawerAppearance.swift \
   src/macos/PKbrain/Views/DrawerPanelLayout.swift \
   Tests/DrawerPanelLayoutChecks.swift -o "$SCRATCH/layout-checks"

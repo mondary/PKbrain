@@ -400,7 +400,7 @@
 "about.statusUnavailable" = "Version indisponible";
 "updates.upToDateMessage" = "Vous êtes à jour sur le canal %@ (%@).";
 "updates.installedAheadTitle" = "Aucune mise à jour disponible";
-"updates.installedAheadMessage" = "Le dernier build %@ publié est %@ ; votre version installée (%@) est plus récente. Aucune mise à jour n'est disponible. Le prochain build %@ sera proposé automatiquement.";
+"updates.installedAheadMessage" = "Ta version installée (%3$@) est plus récente que le dernier build %1$@ publié (%2$@). Aucun build %1$@ plus récent n'est encore en ligne : le prochain sera proposé automatiquement.";
 "about.credits" = "Crédits";
 "credits.title" = "Crédits & inspirations";
 "credits.subtitle" = "Les projets d’origine, ressources utilisées et inspirations de PKbrain.";
@@ -462,3 +462,7 @@
 "widgets.unavailable" = "Cette build ne contient pas l’extension widget configurée et signée. Les widgets nécessitent une build WidgetKit avec un App Group partagé (macOS 14+).";
 "widgets.setup" = "Dans une note, ouvrez Aa et autorisez son partage. Ajoutez ensuite PKbrain via Modifier les widgets sur le bureau et choisissez la note.";
 "widgets.privacy" = "Seules les notes autorisées sont copiées dans l’espace partagé. Les notes archivées ou supprimées en sont retirées. Les fichiers Markdown originaux restent inchangés.";
+"dock_note" = "Coller cette note à un bord";
+"dock_note_left" = "Coller au bord gauche";
+"dock_note_right" = "Coller au bord droit";
+"edge_tab_hint" = "Glissez pour déplacer la languette. Cliquez ou tirez-la vers le centre pour détacher la note.";

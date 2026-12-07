@@ -24,12 +24,7 @@ final class NoteManager {
     }
 
     var areAllNotesVisible: Bool {
-        !controllers.isEmpty && orderedControllers().allSatisfy { controller in
-            guard let window = controller.window else {
-                return false
-            }
-            return window.isVisible && !window.isMiniaturized
-        }
+        !controllers.isEmpty && orderedControllers().allSatisfy(\.presentationIsVisible)
     }
 
     init(settings: AppSettings, storage: NoteStorage? = nil) {
@@ -64,7 +59,7 @@ final class NoteManager {
                     note,
                     activate: false,
                     scheduleSave: false,
-                    initiallyVisible: reopenNotes && note.isOpen
+                    initiallyVisible: (reopenNotes || note.edgePlacement != nil) && note.isOpen
                 )
             }
             lastFocusedNoteID = lastEditedID
@@ -122,6 +117,7 @@ final class NoteManager {
                 guard let document else { return }
                 self?.archiveNote(documentID: document.id)
             },
+            onDock: { [weak self, id = document.id] side in self?.dockNote(id, side: side) },
             onSave: { [weak self] in self?.saveNow() },
             onShowEmoji: { NSApp.orderFrontCharacterPalette(nil) },
             onShowList: { [weak self] in self?.onShowList?() },
@@ -142,11 +138,13 @@ final class NoteManager {
 
         controllers[document.id] = controller
         orderedNoteIDs.append(document.id)
-        if initiallyVisible {
+        if initiallyVisible && document.edgePlacement != nil {
+            controller.showEdgeTab()
+        } else if initiallyVisible {
             controller.showWindow(nil)
         }
 
-        if activate {
+        if activate && document.edgePlacement == nil {
             if !initiallyVisible {
                 controller.showWindow(nil)
             }
@@ -160,6 +158,30 @@ final class NoteManager {
         }
     }
 
+    private func dockNote(_ id: UUID, side: NoteEdgePlacement.Side) {
+        guard let controller = controllers[id], let window = controller.window,
+              let screen = window.screen ?? NSScreen.main else { return }
+        // For a menu action, start in the closest free spot. A direct drag
+        // always takes the exact height the user picked.
+        let area = screen.visibleFrame
+        let siblings = orderedControllers().compactMap { $0.noteDocument.edgePlacement }
+            .filter { $0.side == side && $0.displayID == screen.noteDisplayID }
+            .map { $0.tabFrame(in: area) }
+        var placement = NoteEdgePlacement(side: side, fraction: 0, displayID: screen.noteDisplayID)
+        let halfHeight = placement.tabFrame(in: area).height / 2
+        let preferred = window.frame.midY
+        let candidates = [preferred] + siblings.flatMap { [$0.minY - halfHeight - 3, $0.maxY + halfHeight + 3] }
+        for center in candidates.sorted(by: { abs($0 - preferred) < abs($1 - preferred) }) {
+            placement.place(centerY: center, in: area)
+            let frame = placement.tabFrame(in: area)
+            if !siblings.contains(where: { $0.intersects(frame) }) {
+                controller.dock(side, on: screen, centerY: frame.midY)
+                return
+            }
+        }
+        controller.dock(side, on: screen, centerY: preferred)
+    }
+
     func showAllNotes() {
         if controllers.isEmpty {
             if archived.isEmpty {
@@ -169,19 +191,25 @@ final class NoteManager {
         }
 
         orderedControllers().forEach { controller in
+            if controller.noteDocument.edgePlacement != nil {
+                controller.showEdgeTab()
+                return
+            }
             controller.showWindow(nil)
             controller.window?.deminiaturize(nil)
             controller.window?.orderFront(nil)
         }
 
-        orderedControllers().first?.window?.makeKeyAndOrderFront(nil)
+        orderedControllers().first { $0.noteDocument.edgePlacement == nil }?.window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         scheduleSave()
     }
 
-    func hideAllNotes() {
+    func hideAllNotes(keepingEdgeTabs: Bool = false) {
         orderedControllers().forEach { controller in
-            controller.window?.orderOut(nil)
+            if !keepingEdgeTabs || controller.noteDocument.edgePlacement == nil {
+                controller.hidePresentation()
+            }
         }
         scheduleSave()
     }
@@ -200,7 +228,8 @@ final class NoteManager {
         }
 
         orderedNoteIDs.removeAll { $0 == documentID }
-        let data = controller.noteDocument.package()
+        var data = controller.noteDocument.package()
+        data.edgePlacement = nil
         trash.insert(TrashedNote(note: data), at: 0)
         controller.closeForRemoval()
         saveNow()
@@ -211,6 +240,7 @@ final class NoteManager {
         orderedNoteIDs.removeAll { $0 == documentID }
 
         var note = controller.noteDocument.package()
+        note.edgePlacement = nil
         note.isArchived = true
         note.isOpen = false
         archived.removeAll { $0.id == note.id }
@@ -231,7 +261,11 @@ final class NoteManager {
         NSLog("PKbrain: focusNote — %@ (%d chars)", controller.noteDocument.title, controller.noteDocument.content.count)
         NoteWindowController.writeDebugTrace("focusNote « \(controller.noteDocument.title) » document=\(controller.noteDocument.content.count) chars")
 
-        controller.showWindow(nil)
+        if controller.noteDocument.edgePlacement != nil {
+            controller.detachToCenter()
+        } else {
+            controller.showWindow(nil)
+        }
         controller.window?.deminiaturize(nil)
         controller.window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -247,9 +281,10 @@ final class NoteManager {
         focusNote(documentID: id)
     }
 
-    func menuEntries() -> [NoteMenuEntry] {
-        orderedControllers().map { controller in
-            NoteMenuEntry(
+    func menuEntries(excludingEdgeTabs: Bool = false) -> [NoteMenuEntry] {
+        orderedControllers().compactMap { controller in
+            if excludingEdgeTabs && controller.noteDocument.edgePlacement != nil { return nil }
+            return NoteMenuEntry(
                 id: controller.noteDocument.id,
                 title: controller.noteDocument.title.isEmpty ? "Untitled" : controller.noteDocument.title,
                 theme: controller.noteDocument.theme,
@@ -314,7 +349,7 @@ final class NoteManager {
 
         let notePayload: [NoteData] = orderedControllers().map { controller in
             var data = controller.noteDocument.package()
-            data.isOpen = controller.window?.isVisible ?? true
+            data.isOpen = data.edgePlacement == nil ? controller.window?.isVisible ?? true : controller.presentationIsVisible
             return data
         }
         let archivePayload = archived.map { archivedNote -> NoteData in

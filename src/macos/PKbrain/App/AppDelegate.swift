@@ -47,7 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         manager.launch()
         buildStatusMenu()
         edgeNotesDeck = EdgeDeckManager(
-            entriesProvider: { [weak self] in self?.manager.menuEntries() ?? [] },
+            entriesProvider: { [weak self] in self?.manager.menuEntries(excludingEdgeTabs: true) ?? [] },
             onNoteSelected: { [weak self] noteID in
                 NSApp.activate(ignoringOtherApps: true)
                 self?.manager.focusNote(documentID: noteID)
@@ -835,7 +835,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         notesStuckToEdges.toggle()
         edgeNotesDeck?.setScattered(notesStuckToEdges)
         if notesStuckToEdges {
-            manager.hideAllNotes()
+            manager.hideAllNotes(keepingEdgeTabs: true)
         } else {
             manager.showAllNotes()
         }

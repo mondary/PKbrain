@@ -1,5 +1,26 @@
 import Foundation
 
+struct NoteEdgePlacement: Codable, Equatable {
+    enum Side: String, Codable { case left, right }
+
+    var side: Side
+    var fraction: Double   // Bottom to top, within the usable travel of the tab.
+    var displayID: UInt32
+
+    func tabFrame(in area: CGRect) -> CGRect {
+        let height = min(112, area.height)
+        let width = min(32, area.width)
+        return CGRect(x: side == .left ? area.minX : area.maxX - width,
+                      y: area.minY + (area.height - height) * fraction.clamped(to: 0...1),
+                      width: width, height: height)
+    }
+
+    mutating func place(centerY: CGFloat, in area: CGRect) {
+        let height = tabFrame(in: area).height
+        fraction = ((centerY - area.minY - height / 2) / max(1, area.height - height)).clamped(to: 0...1)
+    }
+}
+
 struct NoteData: Codable, Identifiable {
     static let defaultWidth = 400
     static let defaultHeight = 400
@@ -22,6 +43,7 @@ struct NoteData: Codable, Identifiable {
     var macFrameVersion: Int
     var versions: [NoteVersion]
     var pinned: Bool
+    var edgePlacement: NoteEdgePlacement?
     var isOpen: Bool
     var isArchived: Bool
     var updatedAt: Date?
@@ -41,6 +63,7 @@ struct NoteData: Codable, Identifiable {
         case macFrameVersion
         case versions
         case pinned
+        case edgePlacement
         case isOpen
         case isArchived
         case updatedAt
@@ -98,6 +121,7 @@ struct NoteData: Codable, Identifiable {
         macFrameVersion = try container.decodeIfPresent(Int.self, forKey: .macFrameVersion) ?? 0
         versions = try container.decodeIfPresent([NoteVersion].self, forKey: .versions) ?? []
         pinned = try container.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
+        edgePlacement = try? container.decode(NoteEdgePlacement.self, forKey: .edgePlacement)
         isOpen = try container.decodeIfPresent(Bool.self, forKey: .isOpen) ?? true
         isArchived = try container.decodeIfPresent(Bool.self, forKey: .isArchived) ?? false
         updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt)
@@ -117,6 +141,7 @@ struct NoteData: Codable, Identifiable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(id, forKey: .id)
+        try container.encodeIfPresent(edgePlacement, forKey: .edgePlacement)
         try container.encode(title, forKey: .title)
         try container.encode(theme.rawValue, forKey: .color)
         try container.encode(content, forKey: .content)

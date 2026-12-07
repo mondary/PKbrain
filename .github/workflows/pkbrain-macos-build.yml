@@ -2,7 +2,7 @@ name: PKbrain Dev build
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, "release/**"]
     paths:
       - Package.swift
       - scripts/**

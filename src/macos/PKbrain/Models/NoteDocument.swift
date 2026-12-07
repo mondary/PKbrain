@@ -84,6 +84,9 @@ final class NoteDocument: ObservableObject, Identifiable {
     }
 
     @Published var isArchived: Bool
+    var edgePlacement: NoteEdgePlacement? {
+        didSet { if edgePlacement != oldValue { onChange?() } }
+    }
 
     @Published var isFocused = true
     @Published var listToggleRequestToken = 0
@@ -109,6 +112,7 @@ final class NoteDocument: ObservableObject, Identifiable {
         position = data.x != nil && data.y != nil ? CGPoint(x: data.x!, y: data.y!) : nil
         versions = data.versions
         pinned = data.pinned
+        edgePlacement = data.edgePlacement
         isArchived = data.isArchived
         updatedAt = data.updatedAt
     }
@@ -147,6 +151,7 @@ final class NoteDocument: ObservableObject, Identifiable {
             updatedAt: updatedAt
         )
         data.id = id
+        data.edgePlacement = edgePlacement
         return data
     }
 

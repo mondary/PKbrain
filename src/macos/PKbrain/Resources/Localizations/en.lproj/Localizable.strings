@@ -462,3 +462,7 @@
 "widgets.unavailable" = "This build does not include the configured, signed widget extension. Widgets require a WidgetKit build with a shared App Group (macOS 14+).";
 "widgets.setup" = "Open Aa in a note and allow sharing. Then add PKbrain via Edit Widgets on the desktop and select the note.";
 "widgets.privacy" = "Only allowed notes are copied to shared storage. Archived or deleted notes are removed. Original Markdown files remain unchanged.";
+"dock_note" = "Stick this note to an edge";
+"dock_note_left" = "Stick to left edge";
+"dock_note_right" = "Stick to right edge";
+"edge_tab_hint" = "Drag to move the tab. Click or pull it inward to return the note to the center.";

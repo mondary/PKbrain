@@ -215,7 +215,12 @@ final class UpdaterManager: NSObject, ObservableObject {
         }
 
         alert.addButton(withTitle: "OK")
-        alert.runModal()
+        if installedAhead {
+            alert.addButton(withTitle: localizedString("about.whatsNewOpenGitHub"))
+        }
+        if alert.runModal() == .alertSecondButtonReturn, installedAhead {
+            NSWorkspace.shared.open(URL(string: "https://github.com/mondary/PKbrain/releases/tag/dev")!)
+        }
     }
 }
 
