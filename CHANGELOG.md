@@ -5,6 +5,16 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.20] - 2026-12-07
+
+### Changed
+- Les languettes d’un même bord se chevauchent légèrement (environ 5 %) au lieu de se recouvrir complètement.
+- Inclinaison inversée : la partie basse est plus large, pour une lecture horizontale plus naturelle.
+- Le menu de la barre des menus indique le bord des notes épinglées (◀ gauche, ▶ droite).
+
+### Fixed
+- Une note collée ne recouvre plus entièrement une autre note déjà présente sur le même bord.
+
 ## [2026.12.19] - 2026-12-07
 
 ### Note pour MIKA
