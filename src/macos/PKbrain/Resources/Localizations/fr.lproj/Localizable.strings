@@ -465,4 +465,5 @@
 "dock_note" = "Coller cette note à un bord";
 "dock_note_left" = "Coller au bord gauche";
 "dock_note_right" = "Coller au bord droit";
+"detach_note" = "Détacher la note";
 "edge_tab_hint" = "Glissez pour déplacer la languette. Cliquez ou tirez-la vers le centre pour détacher la note.";

@@ -6,13 +6,13 @@ struct NoteEdgeChecks {
         let area = CGRect(x: -1600, y: 80, width: 1440, height: 900)
         var placement = NoteEdgePlacement(side: .left, fraction: 0.5, displayID: 15)
         precondition(placement.tabFrame(in: area).midY == area.midY)
-        precondition(placement.tabFrame(in: area).minX == area.minX)
+        precondition(placement.tabFrame(in: area).minX == area.minX - 4)
         placement.place(centerY: -100, in: area)
         precondition(placement.tabFrame(in: area).minY == area.minY)
         placement.side = .right
         placement.place(centerY: 2200, in: area)
         precondition(placement.tabFrame(in: area).maxY == area.maxY)
-        precondition(placement.tabFrame(in: area).maxX == area.maxX)
+        precondition(placement.tabFrame(in: area).maxX == area.maxX + 4)
 
         // Seed an isolated legacy file, bypassing imports from the user's Mac.
         let directory = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("PKbrain")

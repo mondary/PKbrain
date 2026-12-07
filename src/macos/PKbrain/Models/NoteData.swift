@@ -8,9 +8,12 @@ struct NoteEdgePlacement: Codable, Equatable {
     var displayID: UInt32
 
     func tabFrame(in area: CGRect) -> CGRect {
-        let height = min(112, area.height)
-        let width = min(32, area.width)
-        return CGRect(x: side == .left ? area.minX : area.maxX - width,
+        let height = min(132, area.height)
+        let width = min(40, area.width)
+        // The panel bleeds four points past the display edge: the square edge
+        // side of the paper is hidden under the screen, only the rounded
+        // outward side is visible.
+        return CGRect(x: side == .left ? area.minX - 4 : area.maxX - 36,
                       y: area.minY + (area.height - height) * fraction.clamped(to: 0...1),
                       width: width, height: height)
     }

@@ -107,6 +107,10 @@ struct NoteView: View {
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
         .contentShape(Rectangle())
+        .contextMenu {
+            Button(localizedString("dock_note_left")) { onDock(.left) }
+            Button(localizedString("dock_note_right")) { onDock(.right) }
+        }
     }
 
     private var actionBar: some View {
@@ -161,6 +165,10 @@ struct NoteView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(document.theme.backgroundColor.opacity(0.98))
+        .contextMenu {
+            Button(localizedString("dock_note_left")) { onDock(.left) }
+            Button(localizedString("dock_note_right")) { onDock(.right) }
+        }
     }
 
     private var trashActionBar: some View {

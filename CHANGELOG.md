@@ -5,6 +5,12 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.13] - 2026-12-07
+
+### Changed
+- Languettes latérales : papier légèrement incliné à 10°, coins arrondis uniquement côté écran, bord collé partiellement masqué par le bord de l’écran — l’effet « post-it glissé sous le bord » remplace le rectangle flottant.
+- Clic droit sur une note ou sur sa languette : coller au bord gauche ou droit, ou détacher la note. Ce menu évite le conflit avec le snap de fenêtres du gestionnaire de fenêtres.
+
 ## [2026.12.12] - 2026-12-07
 
 ### Fixed

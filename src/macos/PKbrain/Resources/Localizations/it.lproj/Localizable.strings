@@ -464,4 +464,5 @@
 "dock_note" = "Attacca questa nota a un bordo";
 "dock_note_left" = "Attacca al bordo sinistro";
 "dock_note_right" = "Attacca al bordo destro";
+"detach_note" = "Stacca la nota";
 "edge_tab_hint" = "Trascina la linguetta per spostarla. Fai clic o trascinala verso l’interno per riportare la nota al centro.";

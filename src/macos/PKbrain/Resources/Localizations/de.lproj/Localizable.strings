@@ -464,4 +464,5 @@
 "dock_note" = "Diese Notiz am Rand anheften";
 "dock_note_left" = "Am linken Rand anheften";
 "dock_note_right" = "Am rechten Rand anheften";
+"detach_note" = "Notiz lösen";
 "edge_tab_hint" = "Zum Verschieben ziehen. Klicken oder nach innen ziehen, um die Notiz in die Mitte zu holen.";

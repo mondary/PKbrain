@@ -464,4 +464,5 @@
 "dock_note" = "Pegar esta nota a un borde";
 "dock_note_left" = "Pegar al borde izquierdo";
 "dock_note_right" = "Pegar al borde derecho";
+"detach_note" = "Despegar la nota";
 "edge_tab_hint" = "Arrastra la pestaña para moverla. Haz clic o tira de ella hacia dentro para volver al centro.";

@@ -226,6 +226,14 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         if let edgeTab { return edgeTab }
         let tab = NoteEdgeTab(document: noteDocument, side: placement.side)
         tab.onOpen = { [weak self] in self?.detachToCenter() }
+        tab.onDock = { [weak self] side in
+            guard let self, let placement = self.noteDocument.edgePlacement,
+                  let screen = NSScreen.screens.first(where: { $0.noteDisplayID == placement.displayID })
+                      ?? NSScreen.main
+            else { return }
+            let centerY = self.edgeTab?.frame.midY ?? self.window?.frame.midY ?? screen.visibleFrame.midY
+            self.dock(side, on: screen, centerY: centerY)
+        }
         tab.onDrop = { [weak self] point, centerY in
             guard let self, let screen = NSScreen.atNotePointer(point) else { return }
             if let side = Self.nearEdge(point, of: screen, margin: 66) {

@@ -465,4 +465,5 @@
 "dock_note" = "Stick this note to an edge";
 "dock_note_left" = "Stick to left edge";
 "dock_note_right" = "Stick to right edge";
+"detach_note" = "Detach note";
 "edge_tab_hint" = "Drag to move the tab. Click or pull it inward to return the note to the center.";

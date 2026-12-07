@@ -15,6 +15,7 @@ extension NSScreen {
 final class NoteEdgeTab: NSPanel {
     var onDrop: ((NSPoint, CGFloat) -> Void)?
     var onOpen: (() -> Void)?
+    var onDock: ((NoteEdgePlacement.Side) -> Void)?
     private var start: NSPoint?
     private var startFrame = NSRect.zero
     private var dragged = false
@@ -31,9 +32,12 @@ final class NoteEdgeTab: NSPanel {
         // Keep individual tabs reachable above the optional full-length edge deck.
         level = .init(rawValue: NSWindow.Level.floating.rawValue + 1)
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
-        contentView = NSHostingView(rootView: NoteEdgePaper(document: document, side: side) { [weak self] in
-            self?.onOpen?()
-        })
+        contentView = NSHostingView(rootView: NoteEdgePaper(
+            document: document,
+            side: side,
+            open: { [weak self] in self?.onOpen?() },
+            dock: { [weak self] side in self?.onDock?(side) }
+        ))
     }
 
     override func animationResizeTime(_ newFrame: NSRect) -> TimeInterval { 0.22 }
@@ -74,37 +78,66 @@ private struct NoteEdgePaper: View {
     @ObservedObject var document: NoteDocument
     let side: NoteEdgePlacement.Side
     let open: () -> Void
+    let dock: (NoteEdgePlacement.Side) -> Void
+
+    private var title: String {
+        document.title.isEmpty ? localizedString("untitled") : document.title
+    }
 
     var body: some View {
-        let title = document.title.isEmpty ? localizedString("untitled") : document.title
         GeometryReader { geo in
-            HStack(spacing: 0) {
-                if side == .left { preview }
-                Text(title.uppercased())
-                    .font(.system(size: 10, weight: .semibold))
-                    .tracking(0.7)
-                    .lineLimit(1)
-                    .frame(width: max(1, geo.size.height - 16), height: 32)
-                    .rotationEffect(.degrees(side == .left ? 90 : -90))
-                    .frame(width: 32, height: geo.size.height)
-                if side == .right { preview }
-            }
+            paper(height: min(112, max(60, geo.size.height - 16)))
+                .padding(side == .left ? .leading : .trailing, 2)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity,
+                       alignment: side == .left ? .leading : .trailing)
         }
-        .foregroundStyle(document.theme.autoTextColorColor)
-        .background(document.theme.backgroundColor)
-        .clipShape(RoundedRectangle(cornerRadius: 9))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityHint(localizedString("edge_tab_hint"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { open() }
         .help(localizedString("edge_tab_hint"))
+        .contextMenu {
+            Button(localizedString("detach_note")) { open() }
+            Divider()
+            if side == .left {
+                Button(localizedString("dock_note_right")) { dock(.right) }
+            } else {
+                Button(localizedString("dock_note_left")) { dock(.left) }
+            }
+        }
     }
 
-    private var preview: some View {
-        Text(document.content)
-            .padding(.horizontal, 12)
-            .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .clipped()
+    /// Only the corners away from the display edge are rounded. The edge side
+    /// is square and sits a few points off-screen, so it reads as tucked under
+    /// the display rather than as a floating card.
+    private func paper(height: CGFloat) -> some View {
+        let shape = UnevenRoundedRectangle(
+            topLeadingRadius: side == .left ? 0 : 10,
+            bottomLeadingRadius: side == .left ? 0 : 10,
+            bottomTrailingRadius: side == .left ? 10 : 0,
+            topTrailingRadius: side == .left ? 10 : 0,
+            style: .continuous
+        )
+        return ZStack {
+            shape
+                .fill(document.theme.backgroundColor)
+                .shadow(color: .black.opacity(0.3), radius: 7, x: side == .left ? 4 : -4, y: 2)
+
+            Text(title.uppercased())
+                .font(.system(size: 10, weight: .semibold))
+                .tracking(0.7)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .foregroundStyle(document.theme.autoTextColorColor)
+                .frame(width: max(20, height - 18), height: 36)
+                .rotationEffect(.degrees(side == .left ? 90 : -90))
+                .frame(width: 36, height: height)
+        }
+        .frame(width: 36, height: height)
+        // A slight lean gives the paper the hand-stuck post-it look.
+        .rotationEffect(.degrees(side == .left ? 10 : -10),
+                        anchor: side == .left ? .leading : .trailing)
     }
 }
