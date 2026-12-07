@@ -193,7 +193,7 @@ final class NoteManager {
         scheduleSave()
     }
 
-    func hideAllNotes(keepingEdgeTabs: Bool = false) {
+    func hideAllNotes(keepingEdgeTabs: Bool = true) {
         orderedControllers().forEach { controller in
             if !keepingEdgeTabs || controller.noteDocument.edgePlacement == nil {
                 controller.hidePresentation()
