@@ -5,6 +5,11 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.12] - 2026-12-07
+
+### Fixed
+- La publication du feed Dev force la sortie de la branche de travail avant de committer sur `main`, sans conflit avec l’appcast généré.
+
 ## [2026.12.11] - 2026-12-07
 
 ### Fixed
