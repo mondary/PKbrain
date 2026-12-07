@@ -77,5 +77,14 @@
         <description><![CDATA[<h4>Note pour MIKA</h4><p>La V4 est la première version officielle Stable des notes latérales : collez chaque note au bord gauche ou droit, à la hauteur voulue, et ramenez-la au centre d’un clic.</p><h4>Added</h4><ul><li>V4 majeure : notes latérales individuelles, languettes colorées, hauteur libre et retour au centre.</li><li>Double-clic sur la moitié gauche ou droite de la barre de titre pour coller la note du côté correspondant.</li><li>Boutons toujours visibles pour coller à gauche et à droite, menu contextuel de la note et de la languette.</li></ul><h4>Changed</h4><ul><li>Le bouton de mise à jour affiche « Mettre à jour vers … » et la page À propos affiche la version réellement installée.</li></ul><h4>Fixed</h4><ul><li>Les builds locales utilisent la configuration release : Sparkle et « Rechercher les mises à jour » fonctionnent comme dans la build publiée.</li><li>Clic droit sur l’icône du Dock : « Rechercher les mises à jour… » est actif.</li></ul>]]></description>
         <enclosure url="https://github.com/mondary/PKbrain/releases/download/v2026.12.19/PKbrain-2026.12.19.dmg" type="application/octet-stream" sparkle:edSignature="EeoTrkQNcwayLvpk7HwnjNVlC4y9Ah3bkPCDIEgqEscGhsISKwFOCgiTlBtL13a24D8BFRwBLuowmyP16OeWAg==" length="7790009" />
       </item>
+      <item>
+        <title>PKbrain 2026.12.20</title>
+        <pubDate>Mon, 07 Dec 2026 15:15:54 +0000</pubDate>
+        <sparkle:version>1796656476</sparkle:version>
+        <sparkle:shortVersionString>2026.12.20</sparkle:shortVersionString>
+        <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+        <description><![CDATA[<h4>Changed</h4><ul><li>Les languettes d’un même bord se chevauchent légèrement (environ 5 %) au lieu de se recouvrir complètement.</li><li>Inclinaison inversée : la partie basse est plus large, pour une lecture horizontale plus naturelle.</li><li>Le menu de la barre des menus indique le bord des notes épinglées (◀ gauche, ▶ droite).</li></ul><h4>Fixed</h4><ul><li>Une note collée ne recouvre plus entièrement une autre note déjà présente sur le même bord.</li></ul>]]></description>
+        <enclosure url="https://github.com/mondary/PKbrain/releases/download/v2026.12.20/PKbrain-2026.12.20.dmg" type="application/octet-stream" sparkle:edSignature="bDkq5c7QQODH1Rl5TApzTEtCIjXnR8tts40izv2hRSeOrJSy+gwr6i6kE5YqBNP5ph/Q1AN7SDzoxFQoHaJUCA==" length="7791824" />
+      </item>
   </channel>
 </rss>
