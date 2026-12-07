@@ -5,6 +5,37 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.30] - 2026-12-07
+
+### Fixed
+- Les languettes de notes ne s’affichent plus par-dessus les vidéos et applications en plein écran ; elles restent sur le bureau et reviennent à la sortie du plein écran.
+
+## [2026.12.29] - 2026-12-07
+
+### Changed
+- Page du store : galerie repensée en deux colonnes lisibles, titre « Tout ce que PKbrain sait faire », 31 cartes visuelles couvrant toutes les fonctionnalités (recherche, favoris, versions, corbeille, liste, import/export, sauvegardes, pkbrain://, menu bar, Sparkle, natif, etc.).
+
+## [2026.12.28] - 2026-12-07
+
+### Changed
+- Page du store : galerie visuelle de 18 cartes (tiroir, PKClipboard, notes, archives, V4, URL, couleurs, fichiers, calcul, icônes, OCR, palette, raccourcis, apparence, Sticker toutes les notes, widgets, Markdown, réglages) ; la liste exhaustive reste disponible en dessous.
+
+## [2026.12.27] - 2026-12-07
+
+### Changed
+- Page du store : ajout de la section « Toutes les fonctionnalités, une par une » (presse-papiers, notes et bords V4, calculs, OCR, productivité, données, réglages et plateforme) en plus du bureau Mac et de la section V4.
+
+## [2026.12.26] - 2026-12-07
+
+### Changed
+- Page du store reconstruite sur le bureau Mac avec fond d’écran, section V4 (notes sur les quatre bords) et liste complète des fonctionnalités : presse-papiers, aperçus URL/couleurs, OCR, calculs, icônes, archives, réglages et plateforme.
+
+## [2026.12.25] - 2026-12-07
+
+### Changed
+- Page du store mise à jour : notes sur les quatre bords, double-clic, « Sticker toutes les notes », V4 et apparence du drawer en Stable.
+- Lien de téléchargement direct `PKbrain.dmg` ajouté à la release 2026.12.24.
+
 ## [2026.12.24] - 2026-12-07
 
 ### Added
