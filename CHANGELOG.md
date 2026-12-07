@@ -5,6 +5,11 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.22] - 2026-12-07
+
+### Fixed
+- « Masquer toutes les notes » masque les notes libres mais conserve les languettes déjà collées aux bords de l’écran.
+
 ## [2026.12.21] - 2026-12-07
 
 ### Fixed
