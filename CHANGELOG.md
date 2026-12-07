@@ -5,6 +5,12 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.25] - 2026-12-07
+
+### Changed
+- Page du store mise à jour : notes sur les quatre bords, double-clic, « Sticker toutes les notes », V4 et apparence du drawer en Stable.
+- Lien de téléchargement direct `PKbrain.dmg` ajouté à la release 2026.12.24.
+
 ## [2026.12.24] - 2026-12-07
 
 ### Added

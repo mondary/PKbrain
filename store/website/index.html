@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PKbrain — Copiez. Retrouvez. Gardez.</title>
-<meta name="description" content="PKbrain mémorise tout ce que vous copiez sur votre Mac et transforme vos copies en sticky notes. Presse-papiers, notes, calcul inline — une seule app native macOS.">
+<meta name="description" content="PKbrain mémorise tout ce que vous copiez sur votre Mac et transforme vos copies en sticky notes — y compris des notes collées aux bords de l’écran. Presse-papiers, notes, calcul inline — une seule app native macOS.">
 <meta property="og:title" content="PKbrain — Copiez. Retrouvez. Gardez.">
-<meta property="og:description" content="L'historique du presse-papiers et les sticky notes se rencontrent enfin. App native macOS, gratuite et open source.">
+<meta property="og:description" content="L’historique du presse-papiers et les sticky notes se rencontrent enfin — avec des notes collantes sur les bords de l’écran. App native macOS, gratuite et open source.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/library.png">
 <meta property="og:locale" content="fr_FR">
@@ -272,7 +272,7 @@
         </div>
         <p class="meta">
           <span data-en="macOS 13+ · Apple Silicon · free &amp; open source">macOS 13+ · Apple Silicon · gratuit &amp; open source</span>
-          <span class="version-pill" id="version-pill">v2026.11.2</span>
+          <span class="version-pill" id="version-pill">v2026.12.24</span>
         </p>
       </div>
       <div class="stack" aria-hidden="true">
@@ -305,12 +305,16 @@
 
     <div class="feature flip" id="notes">
       <div>
+        <span class="new-badge" data-en="New · V4">Nouveau · V4</span>
         <h3 data-en="Every copy can become a note">Chaque copie peut devenir une note</h3>
         <p data-en="Hit ⌘↵ on an item: it becomes a sticky note, ready to keep building on. Inline calculations, inline icons, pastel themes — and every note is a plain, readable Markdown file.">
           ⌘↵ sur un élément : il devient une sticky note, prête à continuer de grandir. Calcul inline, icônes inline, thèmes pastel — et chaque note est un fichier Markdown simple et lisible.
         </p>
-        <p data-en="Stick individual notes to either side of your display. Drag a tab to the height you want, then click it to bring the note back to the center.">
-          Collez les notes de votre choix à gauche ou à droite de l’écran. Glissez une languette à la hauteur voulue ; un clic ramène la note au centre.
+        <p data-en="Stick any note to the edge you want — left, right, bottom or top — then slide it along that edge. Double-click the left or right half of the title bar to pick a side, or the centre of the action bar to stick it at the bottom.">
+          Collez chaque note sur le bord de votre choix — gauche, droite, bas ou haut — puis faites-la glisser le long du bord. Double-cliquez à gauche ou à droite de la barre de titre pour choisir le côté, ou au centre de la barre d’actions pour coller en bas.
+        </p>
+        <p data-en="The “Stick all notes” menu spreads every note at once, and the tabs stay put even when a window manager recentres everything.">
+          Le menu « Sticker toutes les notes » répartit toutes vos notes d’un coup, et les languettes restent en place même quand un gestionnaire de fenêtres recentre tout.
         </p>
       </div>
       <figure class="shot">
@@ -339,8 +343,12 @@
     </div>
     <div class="facts">
       <div class="fact">
-        <h4 data-en="Drawer appearance · development build">Apparence du drawer · build Dev</h4>
-        <p data-en="Hide, keep it discreet, or roll a real animated wave along the drawer. Hidden frees up the drawer’s height. Available in the 2026.11.9 development sources; not included in the current Stable DMG.">Masquez, gardez-le discret, ou déroulez une vraie onde animée le long du drawer. Masqué libère sa hauteur. Disponible dans les sources Dev 2026.11.9, pas dans le DMG Stable actuel.</p>
+        <h4 data-en="Drawer appearance">Apparence du drawer</h4>
+        <p data-en="Hide it, keep it discreet, or roll a real animated wave along the drawer. Hidden frees up the drawer’s height.">Masquez-le, gardez-le discret, ou déroulez une vraie onde animée le long du drawer. Masqué libère sa hauteur.</p>
+      </div>
+      <div class="fact">
+        <h4 data-en="Notes on every edge">Notes sur tous les bords</h4>
+        <p data-en="Left, right, bottom or top; double-click to choose the side, and “Stick all notes” arranges everything at once.">Gauche, droite, bas ou haut ; double-clic pour choisir le côté, et « Sticker toutes les notes » range tout d’un coup.</p>
       </div>
       <div class="fact">
         <h4 data-en="Command palette">Palette de commandes</h4>
@@ -453,11 +461,11 @@
     });
     var fr = {
       title: 'PKbrain — Copiez. Retrouvez. Gardez.',
-      desc: 'PKbrain mémorise tout ce que vous copiez sur votre Mac et transforme vos copies en sticky notes. Presse-papiers, notes, calcul inline — une seule app native macOS.'
+      desc: 'PKbrain mémorise tout ce que vous copiez sur votre Mac et transforme vos copies en sticky notes — y compris des notes collées aux bords de l’écran. Presse-papiers, notes, calcul inline — une seule app native macOS.'
     };
     var en = {
       title: 'PKbrain — Copy. Find. Keep.',
-      desc: 'PKbrain remembers everything you copy on your Mac and turns copies into sticky notes. Clipboard, notes and inline calculations — one native macOS app.'
+      desc: 'PKbrain remembers everything you copy on your Mac and turns copies into sticky notes — including notes stuck to the screen edges. Clipboard, notes and inline calculations — one native macOS app.'
     };
     var m = lang === 'en' ? en : fr;
     document.title = m.title;

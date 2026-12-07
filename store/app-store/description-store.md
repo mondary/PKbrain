@@ -2,14 +2,13 @@
 
 Matériel de présentation de l'application.
 Le bandeau du drawer se règle en trois choix (Masqué qui libère la hauteur,
-Original discret, Vague animée) dans les sources Dev 2026.11.9 ; non inclus
-dans le DMG Stable actuel. L’extension widget nécessite une build signée avec
-App Group ; voir `../../docs/WIDGETS.md`.
+Original discret, Vague animée), inclus dans la build Stable actuelle.
+L’extension widget nécessite une build signée avec App Group ; voir
+`../../docs/WIDGETS.md`.
 
 The drawer strip offers three choices (Hidden, which frees up the height;
-discreet Original; animated Wave) in the 2026.11.9 development sources, not
-part of the current Stable DMG. Widgets require a signed App Group build; see
-`../../docs/WIDGETS.md`.
+discreet Original; animated Wave), included in the current Stable build.
+Widgets require a signed App Group build; see `../../docs/WIDGETS.md`.
 Site/landing interactive : `../website/` — dossier 100 % autonome, c'est tout son contenu que l'on héberge (aperçu : `python3 -m http.server 8000 --directory store/website`).
 Captures : `screenshots/` (dérivées des captures natives, régénérables — voir `../README.md`).
 
@@ -46,6 +45,7 @@ EN :
 - **Tiroir presse-papiers global** — capture texte, URL, images, fichiers et couleurs hex, avec recherche instantanée, filtres, favoris, épingles en tête, tags et collage direct dans la dernière app active
 - **Fenêtre PKClipboard** — grille paginée, raccourcis ⌘1–⌘9, aperçus agrandis, mode paramètres intégré
 - **Archivage des notes** — une note archivée quitte le bureau sans être supprimée : elle ne se rouvre ni au lancement ni avec « Afficher toutes les notes », et reste consultable/restaurable dans la vue Archives
+- **Notes sur tous les bords** — collez une note à gauche, à droite, en bas ou en haut ; double-clic pour choisir le côté, menu « Sticker toutes les notes » pour tout ranger d’un coup
 - **Stockage Markdown par note** — historique de versions, migration JSON, import/export, backups automatiques horodatés
 - **Internationalisation** — 5 langues : anglais, français, espagnol, allemand, italien
 - **Intégration Spotlight / Raycast / Alfred** — URLs `pkbrain://` (nouvelle note, dernière note, liste, clipboard)
@@ -63,6 +63,7 @@ EN :
 - **Global clipboard drawer** — captures text, URLs, images, files, and hex colors, with instant search, filters, favorites, pinned block, tags, and direct paste into the last active app
 - **PKClipboard window** — paginated grid, ⌘1–⌘9 shortcuts, enlarged previews, built-in settings mode
 - **Note archiving** — an archived note leaves the desktop without being deleted: it no longer reopens at launch or with “Show all notes”, and stays viewable/restorable in the Archives view
+- **Notes on every edge** — stick a note left, right, bottom or top; double-click to pick a side, and “Stick all notes” arranges everything at once
 - **Markdown-first per-note storage** — version history, JSON migration, import/export, timestamped automatic backups
 - **Internationalization** — 5 languages: English, French, Spanish, German, Italian
 - **Spotlight / Raycast / Alfred integration** — `pkbrain://` URLs (new note, last note, list, clipboard)
