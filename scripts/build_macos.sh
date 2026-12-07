@@ -63,8 +63,10 @@ if [[ "$MODE" != "--build-only" ]] && pgrep -x "$APP_NAME" >/dev/null 2>&1; then
 fi
 
 cd "$ROOT_DIR"
-swift build
-BUILD_DIR="$(swift build --show-bin-path)"
+# Build release, comme la version publiée : en debug Sparkle est désactivé
+# (`#if DEBUG`), donc « Rechercher les mises à jour » ne ferait rien.
+swift build -c release
+BUILD_DIR="$(swift build -c release --show-bin-path)"
 BUILD_BINARY="$BUILD_DIR/$APP_NAME"
 
 # Keep legacy path for older docs/scripts: dist -> releases.

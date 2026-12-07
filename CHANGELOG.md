@@ -5,6 +5,21 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.17] - 2026-12-07
+
+### Added
+- Publication officielle Stable de la refonte des notes latérales : languettes individuelles à gauche ou à droite, hauteur libre, clic pour ramener la note au centre.
+- Double-clic sur la barre de titre pour coller la note aléatoirement à gauche ou à droite ; deux boutons toujours visibles dans la barre de titre.
+- Menu contextuel de la languette et de la note : coller à gauche, coller à droite, détacher.
+
+### Changed
+- Les languettes ont désormais un fond transparent, des coins arrondis côté écran et un bord qui passe franchement sous l’écran.
+- Le bouton de mise à jour affiche « Mettre à jour vers … » et la page À propos affiche la version réellement installée.
+
+### Fixed
+- Les builds locales utilisent la configuration release : Sparkle et « Rechercher les mises à jour » fonctionnent comme dans la build publiée.
+- Clic droit sur l’icône du Dock : « Rechercher les mises à jour… » est actif.
+
 ## [2026.12.16] - 2026-12-07
 
 ### Fixed
