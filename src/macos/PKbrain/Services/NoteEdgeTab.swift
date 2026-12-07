@@ -34,7 +34,7 @@ final class NoteEdgeTab: NSPanel {
         isFloatingPanel = true
         // Keep individual tabs reachable above the optional full-length edge deck.
         level = .init(rawValue: NSWindow.Level.floating.rawValue + 1)
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+        collectionBehavior = [.canJoinAllSpaces, .ignoresCycle]
         contentView = NSHostingView(rootView: NoteEdgePaper(
             document: document,
             side: side,

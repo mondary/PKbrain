@@ -5,6 +5,11 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.30] - 2026-12-07
+
+### Fixed
+- Les languettes de notes ne s’affichent plus par-dessus les vidéos et applications en plein écran ; elles restent sur le bureau et reviennent à la sortie du plein écran.
+
 ## [2026.12.29] - 2026-12-07
 
 ### Changed

@@ -198,7 +198,7 @@ private final class EdgeDeckPanel: NSPanel {
         isReleasedWhenClosed = false
         animationBehavior = .none
         level = .floating
-        collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
     }
 }
 
