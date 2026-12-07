@@ -5,6 +5,12 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.21] - 2026-12-07
+
+### Fixed
+- Les languettes d’un même bord se chevauchent réellement de 5 % (marge du panneau comprise), au lieu de laisser un espace entre elles.
+- Une note ouverte depuis le menu ou détachée passe au-dessus de la fenêtre principale et du tiroir presse-papiers.
+
 ## [2026.12.20] - 2026-12-07
 
 ### Changed

@@ -256,6 +256,7 @@ final class NoteManager {
         }
         controller.window?.deminiaturize(nil)
         controller.window?.makeKeyAndOrderFront(nil)
+        controller.window?.orderFrontRegardless()
         NSApp.activate(ignoringOtherApps: true)
         lastFocusedNoteID = documentID
         scheduleSave()

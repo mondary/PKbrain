@@ -8,11 +8,13 @@ struct NoteEdgePlacement: Codable, Equatable {
     var displayID: UInt32
 
     func tabFrame(in area: CGRect) -> CGRect {
-        let height = min(132, area.height)
-        let width = min(56, area.width)
-        // 14 pt of the 44 pt paper stays under the display; the 12 pt inward
-        // margin holds the paper shadow, so the panel itself never shows.
-        return CGRect(x: side == .left ? area.minX - 14 : area.maxX - 42,
+        let height = min(NoteEdgeGeom.panelHeight, area.height)
+        let width = min(NoteEdgeGeom.panelWidth, area.width)
+        // Part of the paper stays under the display; the inward margin holds
+        // the paper shadow, so the panel itself never shows.
+        return CGRect(x: side == .left
+                        ? area.minX - NoteEdgeGeom.underlap
+                        : area.maxX - (NoteEdgeGeom.panelWidth - NoteEdgeGeom.underlap),
                       y: area.minY + (area.height - height) * fraction.clamped(to: 0...1),
                       width: width, height: height)
     }
@@ -21,6 +23,17 @@ struct NoteEdgePlacement: Codable, Equatable {
         let height = tabFrame(in: area).height
         fraction = ((centerY - area.minY - height / 2) / max(1, area.height - height)).clamped(to: 0...1)
     }
+}
+
+enum NoteEdgeGeom {
+    static let pageWidth: CGFloat = 44
+    static let visibleWidth: CGFloat = 30
+    static let underlap: CGFloat = 14
+    static let shadowMargin: CGFloat = 12
+    static let pageHeight: CGFloat = 112
+    static let panelWidth: CGFloat = 56
+    static let panelHeight: CGFloat = 132
+    static let cornerRadius: CGFloat = 10
 }
 
 struct NoteData: Codable, Identifiable {

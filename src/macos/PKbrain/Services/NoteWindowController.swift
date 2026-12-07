@@ -258,7 +258,10 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         guard !siblings.isEmpty else { return placement }
 
         let frame = placement.tabFrame(in: area)
-        let allowedOverlap = frame.height * 0.05
+        // The paper is shorter than its panel: account for that padding plus
+        // 5% of the visible paper, so the papers themselves overlap by 5%.
+        let panelPadding = max(0, frame.height - NoteEdgeGeom.pageHeight)
+        let allowedOverlap = panelPadding + NoteEdgeGeom.pageHeight * 0.05
 
         func collides(_ candidate: CGRect) -> Bool {
             siblings.contains { sibling in
@@ -340,7 +343,9 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         if edgeTab?.isVisible == true { edgeTab?.slide(to: target) }
         window.setFrame(target, display: true)
         noteDocument.edgePlacement = nil
+        if !noteDocument.pinned { window.level = .floating }
         window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
         edgeTab?.orderOut(nil)
         edgeTab = nil
         NSApp.activate(ignoringOtherApps: true)
@@ -358,11 +363,17 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
 
     func windowDidBecomeKey(_ notification: Notification) {
         noteDocument.isFocused = true
+        if !noteDocument.pinned {
+            window?.level = .floating
+        }
         onBecameKey(noteDocument.id)
     }
 
     func windowDidResignKey(_ notification: Notification) {
         noteDocument.isFocused = false
+        if !noteDocument.pinned {
+            window?.level = .normal
+        }
     }
 
     func windowDidMiniaturize(_ notification: Notification) {
@@ -396,11 +407,10 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
 
     private func applyPinned(_ pinned: Bool) {
         guard let window else { return }
+        window.level = pinned || window.isKeyWindow ? .floating : .normal
         if pinned {
-            window.level = .floating
             window.collectionBehavior.insert(.canJoinAllSpaces)
         } else {
-            window.level = .normal
             window.collectionBehavior.remove(.canJoinAllSpaces)
         }
     }

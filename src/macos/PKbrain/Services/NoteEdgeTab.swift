@@ -83,12 +83,12 @@ private struct NoteEdgePaper: View {
     // The paper is wider than what the screen shows. Its edge side slides
     // under the display, so only the inward rounded corners are visible and
     // the cut at the screen boundary stays straight.
-    private let pageWidth: CGFloat = 44
-    private let visibleWidth: CGFloat = 30
-    private let underlap: CGFloat = 14
-    private let shadowMargin: CGFloat = 12
-    private let pageHeight: CGFloat = 112
-    private let radius: CGFloat = 10
+    private let pageWidth = NoteEdgeGeom.pageWidth
+    private let visibleWidth = NoteEdgeGeom.visibleWidth
+    private let underlap = NoteEdgeGeom.underlap
+    private let shadowMargin = NoteEdgeGeom.shadowMargin
+    private let pageHeight = NoteEdgeGeom.pageHeight
+    private let radius = NoteEdgeGeom.cornerRadius
 
     private var title: String {
         document.title.isEmpty ? localizedString("untitled") : document.title
