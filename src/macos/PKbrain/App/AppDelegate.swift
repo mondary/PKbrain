@@ -225,11 +225,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.image = symbol
         }
         dockMenu.addItem(item)
+        dockMenu.addItem(.separator())
+        let updateItem = NSMenuItem(
+            title: localizedString("about.checkForUpdates"),
+            action: #selector(checkForUpdatesFromDock(_:)),
+            keyEquivalent: ""
+        )
+        updateItem.target = self
+        dockMenu.addItem(updateItem)
         return dockMenu
     }
 
     @objc private func toggleAllNotesFromDock(_ sender: Any?) {
         performAllNotesToggle()
+    }
+
+    @MainActor @objc private func checkForUpdatesFromDock(_ sender: Any?) {
+        UpdaterManager.shared.checkForUpdates()
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

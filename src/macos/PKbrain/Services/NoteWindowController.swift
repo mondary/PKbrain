@@ -215,10 +215,6 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
             else { return event }
             let location = event.locationInWindow
             guard location.y >= content.bounds.height - 44 else { return event }
-            if let field = Self.firstTextField(in: content),
-               field.convert(field.bounds, to: nil).contains(location) {
-                return event
-            }
             self.dockRandomly()
             return nil
         }
@@ -228,14 +224,6 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         guard let window, let screen = window.screen ?? NSScreen.main else { return }
         let side: NoteEdgePlacement.Side = Bool.random() ? .left : .right
         dock(side, on: screen, centerY: window.frame.midY)
-    }
-
-    private static func firstTextField(in view: NSView) -> NSTextField? {
-        if let field = view as? NSTextField { return field }
-        for subview in view.subviews {
-            if let found = firstTextField(in: subview) { return found }
-        }
-        return nil
     }
 
     private static func nearEdge(_ point: NSPoint, of screen: NSScreen, margin: CGFloat) -> NoteEdgePlacement.Side? {

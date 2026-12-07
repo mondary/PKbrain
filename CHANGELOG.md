@@ -5,6 +5,13 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.16] - 2026-12-07
+
+### Fixed
+- Languette collée : plus de fond ni de coin carré visible ; le bord passe franchement sous l’écran et seuls les deux coins arrondis côté écran restent visibles.
+- Double-clic sur la barre de titre : il colle bien la note à gauche ou à droite, y compris sur le champ du titre.
+- Clic droit sur l’icône du Dock : « Rechercher les mises à jour… » est maintenant actif et affiche l’état de mise à jour.
+
 ## [2026.12.15] - 2026-12-07
 
 ### Changed

@@ -25,7 +25,7 @@ final class NoteEdgeTab: NSPanel {
                    backing: .buffered, defer: false)
         isOpaque = false
         backgroundColor = .clear
-        hasShadow = true
+        hasShadow = false
         hidesOnDeactivate = false
         isMovable = false
         isReleasedWhenClosed = false
@@ -80,17 +80,33 @@ private struct NoteEdgePaper: View {
     let open: () -> Void
     let dock: (NoteEdgePlacement.Side) -> Void
 
+    // The paper is wider than what the screen shows. Its edge side slides
+    // under the display, so only the inward rounded corners are visible and
+    // the cut at the screen boundary stays straight.
+    private let pageWidth: CGFloat = 44
+    private let visibleWidth: CGFloat = 30
+    private let underlap: CGFloat = 14
+    private let shadowMargin: CGFloat = 12
+    private let pageHeight: CGFloat = 112
+    private let radius: CGFloat = 10
+
     private var title: String {
         document.title.isEmpty ? localizedString("untitled") : document.title
     }
 
     var body: some View {
         GeometryReader { geo in
-            paper(height: min(112, max(60, geo.size.height - 16)))
-                .padding(side == .left ? .leading : .trailing, 2)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, maxHeight: .infinity,
-                       alignment: side == .left ? .leading : .trailing)
+            let height = min(pageHeight, max(60, geo.size.height - 20))
+            HStack(spacing: 0) {
+                if side == .right {
+                    Color.clear.frame(width: shadowMargin)
+                }
+                paper(height: height)
+                if side == .left {
+                    Color.clear.frame(width: shadowMargin)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
@@ -109,14 +125,13 @@ private struct NoteEdgePaper: View {
         }
     }
 
-    /// All four corners stay rounded: the paper is tilted and tucked under the
-    /// display edge, so no square corner can peek out of the screen.
     private func paper(height: CGFloat) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        let edge = underlap / pageWidth
+        let anchor = UnitPoint(x: side == .left ? edge : 1 - edge, y: 0.5)
         return ZStack {
-            shape
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .fill(document.theme.backgroundColor)
-                .shadow(color: .black.opacity(0.3), radius: 7, x: side == .left ? 4 : -4, y: 2)
+                .shadow(color: .black.opacity(0.3), radius: 6, x: side == .left ? 4 : -4, y: 2)
 
             Text(title.uppercased())
                 .font(.system(size: 10, weight: .semibold))
@@ -124,13 +139,13 @@ private struct NoteEdgePaper: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .foregroundStyle(document.theme.autoTextColorColor)
-                .frame(width: max(20, height - 18), height: 36)
+                .frame(width: max(20, height - 18), height: visibleWidth)
                 .rotationEffect(.degrees(side == .left ? 90 : -90))
-                .frame(width: 36, height: height)
+                .frame(width: visibleWidth, height: height)
+                // Centre the label in the visible slice, not under the screen.
+                .offset(x: side == .left ? underlap / 2 : -underlap / 2)
         }
-        .frame(width: 36, height: height)
-        // A slight lean gives the paper the hand-stuck post-it look.
-        .rotationEffect(.degrees(side == .left ? 10 : -10),
-                        anchor: side == .left ? .leading : .trailing)
+        .frame(width: pageWidth, height: height)
+        .rotationEffect(.degrees(side == .left ? 10 : -10), anchor: anchor)
     }
 }
