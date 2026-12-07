@@ -177,13 +177,17 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             menu.addItem(emptyItem)
         } else {
             for note in notes {
+                let sideMarker = note.edgeSide.map { $0 == .left ? "  ◀" : "  ▶" } ?? ""
                 let item = NSMenuItem(
-                    title: note.title.truncatedForMenu,
+                    title: note.title.truncatedForMenu + sideMarker,
                     action: #selector(openNote(_:)),
                     keyEquivalent: ""
                 )
                 item.target = self
                 item.representedObject = note.id.uuidString
+                if let side = note.edgeSide {
+                    item.toolTip = localizedString(side == .left ? "position_left" : "position_right")
+                }
                 let swatch = note.theme.menuSwatchImage
                 swatch.size = NSSize(width: 16, height: 16)
                 Self.setInlineMenuIcon(swatch, on: item)

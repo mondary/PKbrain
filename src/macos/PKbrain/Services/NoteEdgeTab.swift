@@ -146,6 +146,6 @@ private struct NoteEdgePaper: View {
                 .offset(x: side == .left ? underlap / 2 : -underlap / 2)
         }
         .frame(width: pageWidth, height: height)
-        .rotationEffect(.degrees(side == .left ? 10 : -10), anchor: anchor)
+        .rotationEffect(.degrees(side == .left ? -10 : 10), anchor: anchor)
     }
 }

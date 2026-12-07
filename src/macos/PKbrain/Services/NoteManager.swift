@@ -136,6 +136,12 @@ final class NoteManager {
             self?.appendVersion(for: document)
         }
 
+        controller.siblingPlacements = { [weak self] in
+            self?.orderedControllers()
+                .filter { $0.noteDocument.id != document.id }
+                .compactMap { $0.noteDocument.edgePlacement } ?? []
+        }
+
         controllers[document.id] = controller
         orderedNoteIDs.append(document.id)
         if initiallyVisible && document.edgePlacement != nil {
@@ -161,25 +167,7 @@ final class NoteManager {
     private func dockNote(_ id: UUID, side: NoteEdgePlacement.Side) {
         guard let controller = controllers[id], let window = controller.window,
               let screen = window.screen ?? NSScreen.main else { return }
-        // For a menu action, start in the closest free spot. A direct drag
-        // always takes the exact height the user picked.
-        let area = screen.visibleFrame
-        let siblings = orderedControllers().compactMap { $0.noteDocument.edgePlacement }
-            .filter { $0.side == side && $0.displayID == screen.noteDisplayID }
-            .map { $0.tabFrame(in: area) }
-        var placement = NoteEdgePlacement(side: side, fraction: 0, displayID: screen.noteDisplayID)
-        let halfHeight = placement.tabFrame(in: area).height / 2
-        let preferred = window.frame.midY
-        let candidates = [preferred] + siblings.flatMap { [$0.minY - halfHeight - 3, $0.maxY + halfHeight + 3] }
-        for center in candidates.sorted(by: { abs($0 - preferred) < abs($1 - preferred) }) {
-            placement.place(centerY: center, in: area)
-            let frame = placement.tabFrame(in: area)
-            if !siblings.contains(where: { $0.intersects(frame) }) {
-                controller.dock(side, on: screen, centerY: frame.midY)
-                return
-            }
-        }
-        controller.dock(side, on: screen, centerY: preferred)
+        controller.dock(side, on: screen, centerY: window.frame.midY)
     }
 
     func showAllNotes() {
@@ -288,7 +276,8 @@ final class NoteManager {
                 id: controller.noteDocument.id,
                 title: controller.noteDocument.title.isEmpty ? "Untitled" : controller.noteDocument.title,
                 theme: controller.noteDocument.theme,
-                preview: controller.noteDocument.content
+                preview: controller.noteDocument.content,
+                edgeSide: controller.noteDocument.edgePlacement?.side
             )
         }
     }
@@ -479,4 +468,5 @@ struct NoteMenuEntry {
     let title: String
     let theme: NoteTheme
     var preview: String = ""
+    var edgeSide: NoteEdgePlacement.Side?
 }

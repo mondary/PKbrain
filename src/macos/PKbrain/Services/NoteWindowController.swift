@@ -13,6 +13,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
     private let allowsDocking: Bool
     private var edgeTab: NoteEdgeTab?
     private var moveTimer: Timer?
+    var siblingPlacements: (() -> [NoteEdgePlacement])?
 
     var presentationIsVisible: Bool {
         edgeTab?.isVisible ?? (window?.isVisible == true && window?.isMiniaturized == false)
@@ -232,6 +233,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         guard allowsDocking, let window else { return }
         var placement = NoteEdgePlacement(side: side, fraction: 0, displayID: screen.noteDisplayID)
         placement.place(centerY: centerY, in: screen.visibleFrame)
+        placement = adjustedPlacement(placement, in: screen.visibleFrame)
         let start = edgeTab?.frame ?? window.frame
         let wasFree = noteDocument.edgePlacement == nil
         if noteDocument.edgePlacement?.side != side {
@@ -245,6 +247,52 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         window.orderOut(nil)
         tab.slide(to: placement.tabFrame(in: screen.visibleFrame))
         if wasFree { notifyDeck() }
+    }
+
+    /// Tabs on the same edge shingle slightly (about 5% of their height)
+    /// instead of sitting edge-to-edge or covering each other completely.
+    private func adjustedPlacement(_ placement: NoteEdgePlacement, in area: CGRect) -> NoteEdgePlacement {
+        let siblings = (siblingPlacements?() ?? [])
+            .filter { $0.side == placement.side && $0.displayID == placement.displayID }
+            .map { $0.tabFrame(in: area) }
+        guard !siblings.isEmpty else { return placement }
+
+        let frame = placement.tabFrame(in: area)
+        let allowedOverlap = frame.height * 0.05
+
+        func collides(_ candidate: CGRect) -> Bool {
+            siblings.contains { sibling in
+                let intersection = sibling.intersection(candidate)
+                return !intersection.isNull && intersection.height > allowedOverlap + 0.5
+            }
+        }
+
+        if !collides(frame) { return placement }
+
+        let requested = frame.midY
+        var candidates: [CGFloat] = [requested]
+        for sibling in siblings {
+            candidates.append(sibling.minY - frame.height / 2 + allowedOverlap)
+            candidates.append(sibling.maxY + frame.height / 2 - allowedOverlap)
+        }
+
+        var best = placement
+        var bestOverlap = CGFloat.greatestFiniteMagnitude
+        for center in candidates.sorted(by: { abs($0 - requested) < abs($1 - requested) }) {
+            var candidate = placement
+            candidate.place(centerY: center, in: area)
+            let candidateFrame = candidate.tabFrame(in: area)
+            if !collides(candidateFrame) { return candidate }
+            let overlap = siblings.map { sibling -> CGFloat in
+                let intersection = sibling.intersection(candidateFrame)
+                return intersection.isNull ? 0 : intersection.height
+            }.max() ?? 0
+            if overlap < bestOverlap {
+                bestOverlap = overlap
+                best = candidate
+            }
+        }
+        return best
     }
 
     private func tabForPlacement(_ placement: NoteEdgePlacement) -> NoteEdgeTab {
