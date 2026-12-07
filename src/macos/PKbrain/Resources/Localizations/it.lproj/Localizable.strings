@@ -391,7 +391,7 @@
 "about.notPublished" = "Non pubblicata";
 "about.installedVersion" = "Versione installata";
 "about.checkForUpdates" = "Cerca aggiornamenti…";
-"about.installVersion" = "Installa %@";
+"about.installVersion" = "Aggiorna a %@";
 "about.statusUpdateAvailable" = "Aggiornamento disponibile";
 "about.statusUpToDate" = "Aggiornato";
 "about.statusInstalledAhead" = "La versione installata è più recente";

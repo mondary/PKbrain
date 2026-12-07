@@ -5,6 +5,11 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.14] - 2026-12-07
+
+### Changed
+- Le bouton de mise à jour s’intitule désormais « Mettre à jour vers … » et installe la version directement via Sparkle, sans passer par GitHub.
+
 ## [2026.12.13] - 2026-12-07
 
 ### Changed
