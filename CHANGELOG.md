@@ -5,6 +5,11 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.27] - 2026-12-07
+
+### Changed
+- Page du store : ajout de la section « Toutes les fonctionnalités, une par une » (presse-papiers, notes et bords V4, calculs, OCR, productivité, données, réglages et plateforme) en plus du bureau Mac et de la section V4.
+
 ## [2026.12.26] - 2026-12-07
 
 ### Changed

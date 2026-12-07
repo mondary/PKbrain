@@ -338,3 +338,11 @@ footer nav { display: flex; gap: 23px; }footer a:hover { color: #405833; }
 .feature-card li::before { content: "↳"; position: absolute; left: 0; color: #b1baaa; }
 .feature-card strong { color: #3f4a38; }
 @media(max-width:800px) { .v4-section { grid-template-columns: 1fr; gap: 45px; padding-block: 80px; }.feature-grid { grid-template-columns: 1fr; } }
+
+.all-features { border-top: 1px solid var(--line); }
+.all-features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 42px 60px; margin-top: 55px; }
+.all-feature-group h3 { font-size: 13px; font-weight: 600; letter-spacing: -.01em; color: #3f4a38; }
+.all-feature-group ul { list-style: none; padding: 0; margin: 15px 0 0; display: grid; gap: 8px; color: #6f756a; font-size: 12px; line-height: 1.55; }
+.all-feature-group li { position: relative; padding-left: 17px; }
+.all-feature-group li::before { content: "↳"; position: absolute; left: 0; color: #b1baaa; }
+@media(max-width:800px) { .all-features-grid { grid-template-columns: 1fr; gap: 34px; } }
