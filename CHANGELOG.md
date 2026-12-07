@@ -5,6 +5,11 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.18] - 2026-12-07
+
+### Changed
+- Double-clic sur la barre de titre : la moitié gauche colle la note au bord gauche, la moitié droite au bord droit. Le côté n’est plus aléatoire, et l’infobulle de la barre explique le geste.
+
 ## [2026.12.17] - 2026-12-07
 
 ### Added
