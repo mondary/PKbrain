@@ -5,6 +5,219 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.17] - 2026-12-07
+
+### Added
+- Publication officielle Stable de la refonte des notes latérales : languettes individuelles à gauche ou à droite, hauteur libre, clic pour ramener la note au centre.
+- Double-clic sur la barre de titre pour coller la note aléatoirement à gauche ou à droite ; deux boutons toujours visibles dans la barre de titre.
+- Menu contextuel de la languette et de la note : coller à gauche, coller à droite, détacher.
+
+### Changed
+- Les languettes ont désormais un fond transparent, des coins arrondis côté écran et un bord qui passe franchement sous l’écran.
+- Le bouton de mise à jour affiche « Mettre à jour vers … » et la page À propos affiche la version réellement installée.
+
+### Fixed
+- Les builds locales utilisent la configuration release : Sparkle et « Rechercher les mises à jour » fonctionnent comme dans la build publiée.
+- Clic droit sur l’icône du Dock : « Rechercher les mises à jour… » est actif.
+
+## [2026.12.16] - 2026-12-07
+
+### Fixed
+- Languette collée : plus de fond ni de coin carré visible ; le bord passe franchement sous l’écran et seuls les deux coins arrondis côté écran restent visibles.
+- Double-clic sur la barre de titre : il colle bien la note à gauche ou à droite, y compris sur le champ du titre.
+- Clic droit sur l’icône du Dock : « Rechercher les mises à jour… » est maintenant actif et affiche l’état de mise à jour.
+
+## [2026.12.15] - 2026-12-07
+
+### Changed
+- Languettes latérales : tous les coins restent arrondis et le bord incliné est davantage masqué par l’écran, sans coin carré visible.
+- Deux boutons toujours visibles dans la barre de titre collent la note au bord gauche ou droit.
+- Double-clic sur la barre de titre : la note se colle aléatoirement à gauche ou à droite ; un clic sur sa languette la ramène au centre.
+
+### Fixed
+- La version réellement installée est affichée à côté du bouton de mise à jour, pour la distinguer de la dernière version publiée.
+
+## [2026.12.14] - 2026-12-07
+
+### Changed
+- Le bouton de mise à jour s’intitule désormais « Mettre à jour vers … » et installe la version directement via Sparkle, sans passer par GitHub.
+
+## [2026.12.13] - 2026-12-07
+
+### Changed
+- Languettes latérales : papier légèrement incliné à 10°, coins arrondis uniquement côté écran, bord collé partiellement masqué par le bord de l’écran — l’effet « post-it glissé sous le bord » remplace le rectangle flottant.
+- Clic droit sur une note ou sur sa languette : coller au bord gauche ou droit, ou détacher la note. Ce menu évite le conflit avec le snap de fenêtres du gestionnaire de fenêtres.
+
+## [2026.12.12] - 2026-12-07
+
+### Fixed
+- La publication du feed Dev force la sortie de la branche de travail avant de committer sur `main`, sans conflit avec l’appcast généré.
+
+## [2026.12.11] - 2026-12-07
+
+### Fixed
+- Le feed Dev est publié directement sur `main` sans rejouer la branche de travail, ce qui évite un conflit d’appcast et permet à Sparkle de voir la nouvelle build.
+
+## [2026.12.10] - 2026-12-07
+
+### Changed
+- L’alerte « Aucune mise à jour disponible » ne propose plus d’ouvrir GitHub : la mise à jour reste entièrement gérée par Sparkle dans l’application.
+
+## [2026.12.9] - 2026-12-07
+
+### Fixed
+- « Rechercher les mises à jour » explique désormais clairement quand la build installée est en avance sur le canal.
+- Les builds Dev locales portent un numéro technique immédiatement inférieur au prochain build publié, pour qu’une mise à jour publiée soit réellement proposée.
+- Le déploiement Dev se déclenche aussi depuis une branche `release/**`, plus seulement `dev`.
+
+## [2026.12.8] - 2026-12-07
+
+### Fixed
+- Dans les Nouveautés d’une build Dev, « Voir sur GitHub » ouvre la préversion `dev` au lieu de demander un tag Stable inexistant.
+
+## [2026.12.7] - 2026-12-07
+
+### Added
+- Ancrage individuel des notes à gauche ou à droite, depuis leur titre ou par glisser-déposer. Chaque languette garde sa couleur et sa hauteur ; un clic ou un glissement vers l’intérieur ramène la note au centre avec une animation adaptée au réglage « Réduire les animations ».
+
+## [2026.12.6] - 2026-12-03
+
+### Note pour MIKA
+La dernière note utilisée ne s’ouvre plus automatiquement au lancement : c’est le nouveau comportement par défaut. Pour retrouver l’ancien comportement, active « Rouvrir les notes au lancement » dans Réglages > Général.
+
+### Added
+- Ouverture automatique des Nouveautés au premier lancement après une mise à jour (comparaison de la version de base).
+- Le bouton « Nouveautés » reste disponible dans À propos > Mises à jour.
+
+### Changed
+- Le texte de la note Mika précise qu’il s’agit de la dernière note utilisée, pas de toutes les notes.
+
+## [2026.12.5] - 2026-12-03
+
+### Note pour MIKA
+Les notes ne s’ouvrent plus automatiquement au lancement : c’est le nouveau comportement par défaut. Pour retrouver l’ancien comportement, active « Rouvrir les notes au lancement » dans Réglages > Général.
+
+### Added
+- Bouton « Nouveautés » dans À propos > Mises à jour : affiche le journal de la version installée et ouvre la release GitHub.
+- Les notes Sparkle Stable et Dev reprennent les messages complets de la version.
+
+### Fixed
+- Protection des notes contre la perte lors d’un chargement incomplet (déjà en 2026.12.4).
+- Icône du Dock sans voile rosé sur les builds Dev.
+
+### Changed
+- Clic sur l’icône du Dock : afficher / masquer toutes les notes.
+- Réglage « Rouvrir les notes au lancement », désactivé par défaut.
+
+## [2026.12.4] - 2026-12-03
+
+### Fixed
+- Protection des notes : un chargement partiel ou illisible ne peut plus être sauvegardé comme un état vide ; les fichiers remplacés ou orphelins sont déplacés dans `Archive/Pruned/<date>/` au lieu d’être supprimés.
+- Icône du Dock : suppression du voile rosé appliqué aux builds Dev.
+
+### Changed
+- Clic sur l’icône du Dock : afficher / masquer toutes les notes ; menu contextuel aligné sur « Afficher toutes les notes » / « Masquer toutes les notes ».
+- Nouveau réglage « Rouvrir les notes au lancement », désactivé par défaut : PKbrain démarre avec les notes masquées.
+- Page de promotion mise à jour avec le nouveau comportement de lancement.
+
+### Note pour Mika
+Les notes ne s’ouvrent plus automatiquement au lancement : c’est le nouveau comportement par défaut. Pour retrouver l’ancien comportement, active « Rouvrir les notes au lancement » dans Réglages > Général.
+
+## [2026.12.3] - 2026-12-03
+
+### Fixed
+- Perte de notes : un chargement partiel ou illisible ne peut plus être sauvegardé comme un état vide. Si des fichiers Markdown existent mais n'ont pas pu être lus, l'app refuse de créer une note de remplacement et bloque toute sauvegarde vide.
+- Les fichiers de notes remplacés, renommés ou orphelins ne sont plus supprimés : ils sont déplacés dans `Archive/Pruned/<date>/` et restent récupérables.
+- Les nouvelles notes sont écrites avant le retrait des anciens fichiers de slug, et un fichier appartenant à une autre note n'est jamais écrasé.
+
+## [2026.12.2] - 2026-12-03
+
+### Fixed
+- Icône du Dock : suppression du voile rouge rosé appliqué aux builds Dev. L’icône normale reste affichée ; la version Dev demeure identifiable par son suffixe dans le menu et les Réglages.
+
+## [2026.12.1] - 2026-12-03
+
+### Changed
+- Clic sur l’icône du Dock : bascule unique afficher / masquer toutes les notes (notes visibles → masquer, sinon afficher).
+- Menu contextuel de l’icône du Dock et clic droit de la barre des menus : entrée « Afficher toutes les notes » / « Masquer toutes les notes » alignée sur le menu Fenêtre.
+- Nouveau réglage « Rouvrir les notes au lancement » dans Général, désactivé par défaut : PKbrain démarre avec les notes masquées, sauf si l’option est activée.
+
+## [2026.11.13] - 2026-11-17
+
+### Changed
+- README anglais : alignement du bandeau V3 avec la version française ; versions affichées synchronisées.
+
+## [2026.11.12] - 2026-11-17
+
+### Added
+- Le menu de l’icône de barre des menus affiche désormais la version installée en pied de menu. La build Dev conserve son suffixe pour être distinguée d’une version Stable.
+
+## [2026.11.11] - 2026-11-17
+
+### Fixed
+- Drawer en haut : le fond remplit désormais toute la fenêtre et le contenu reste aligné en haut, y compris avec le bandeau masqué. Suppression de la marge transparente qui laissait apparaître les fenêtres derrière, sans rétablir la hauteur du bandeau.
+- Vérification de régression du layout SwiftUI sur les trois modes de bandeau, à deux hauteurs, sans ouvrir de fenêtre.
+
+## [2026.11.10] - 2026-11-16
+
+### Fixed
+- ⌘⌥A (« Afficher toutes les notes ») ne masquait pas à la deuxième pression : le raccourci du menu Fenêtre ré-affichait les notes juste après que le hotkey global les avait masquées. Tous les chemins basculent désormais via le même basculement dédoublonné, et « Afficher » inclut les fenêtres réduites. Le libellé du menu Fenêtre reflète l’état (Afficher / Masquer).
+
+## [2026.11.9] - 2026-11-16
+
+### Changed
+- Bandeau du drawer simplifié à trois choix : **Masqué** (libère réellement la hauteur du drawer), **Original** (le discret caractères) et **Vague** (vraie onde sinusoïdale animée, lisible, à la place des « filtres » défilants). Suppression des surfaces Classique / Verre dépoli / Liquid Glass et du réglage d’opacité, jugés mal réalisés ; retour au fond propre d’origine.
+
+### Fixed
+- « Masqué » ne laisse plus d’espace vide : le bandeau passe à 0 pt et la hauteur du drawer diminue d’autant.
+
+## [2026.11.8] - 2026-11-16
+
+### Fixed
+- Bandeau du drawer figé et rendu trop discret : le décalage est désormais piloté par l'heure (mouvement garanti, indépendant d'un changement d'état), l'animation démarre et s'arrête correctement. Nouveau ruban animé à l'accent macOS (onde dégradée, onde d'écho en parallaxe, chapelet de points), plus lisible que les caractères Braille ; l'ancien motif reste sélectionnable.
+
+## [2026.11.7] - 2026-11-16
+
+### Fixed
+- Animation du drawer hébergé en AppKit : suivi de l’activation via les notifications macOS plutôt que via un `scenePhase` SwiftUI sans scène ; arrêt lorsque l’app est inactive, neuvième vérification locale dédiée.
+
+### Changed
+- Extension WidgetKit construite avec succès en CI, métadonnées App Intents incluses ; intégration locale possible sans Xcode via l’artefact CI et la signature d’équipe macOS. L’ajout dans la galerie reste à valider manuellement.
+- Diagnostic `--widget-status` : vérifie l’extension embarquée et l’accès à l’App Group sans lancer l’interface ni charger les notes.
+
+## [2026.11.6] - 2026-11-16
+
+### Added
+- Drawer : bandeau inférieur masqué, statique ou animé ; onde discrète remplaçant les caractères Braille, arrêt de l’animation lorsque le drawer est masqué, respect de Réduire les animations.
+- Apparence du drawer : classique, verre dépoli et Liquid Glass (macOS 26+, repli verre dépoli), opacité du fond réglable sans atténuer les textes ; respect de Réduire la transparence et réglages recherchables FR/EN/DE/ES/IT.
+- Extension WidgetKit macOS 14+ : choix d’une note autorisée, tailles petit/moyen/grand et lien `pkbrain://note/<UUID>` ; projection partagée en lecture seule, autorisation explicite par note, retrait des archives/suppressions. L’installation nécessite une extension construite avec Xcode et une signature/App Group communs ; le build ad-hoc sans extension indique cette limite.
+- Projet XcodeGen, intégration optionnelle (`scripts/embed_widgets.sh`), CI de compilation WidgetKit et huit vérifications locales sur données fictives (`scripts/check_features.sh`). Aucune migration du stockage Markdown.
+
+### Changed
+- `scripts/build_macos.sh --build-only` construit le bundle sans fermer ni lancer l’app.
+
+## [2026.11.5] - 2026-11-11
+
+### Fixed
+- Fenêtres de notes vides : le `NSTextView` conservait une largeur de 0 px quand la fenêtre était montée avant le premier layout de son conteneur (notes ouvertes depuis la liste). `EffectHostView` resynchronise désormais la largeur du texte à chaque layout et le contenu s'affiche à nouveau.
+- Trace de diagnostic `/tmp/pkbrain-display.log` (longueurs et géométrie réelles à l'ouverture) conservée pour vérifier l'affichage.
+
+## [2026.11.4] - 2026-11-11
+
+### Fixed
+- Réouverture des notes au lancement : l'état ouvert/fermé de chaque fenêtre est désormais persisté dans les métadonnées Markdown (`isOpen`) et toutes les notes qui étaient ouvertes se rouvrent, au lieu de la seule dernière éditée.
+- Diagnostic d'affichage : trace `NSLog` du contenu réel de la fenêtre à l'ouverture et au focus depuis la liste (longueur du document et du `NSTextView`), pour objectiver le cas des notes qui apparaîtraient vides.
+
+## [2026.11.3] - 2026-11-11
+
+### Added
+- Landing bilingue FR/EN dans `store/website/` : détection automatique de la langue (`navigator.languages`, défaut FR), bascule manuelle mémorisée, commandes d'installation copiables (DMG, Homebrew, curl), CTA vers la release réelle et lien Ko-fi visible près du CTA.
+- Capture native « Notes archivées » (`store/website/assets/archives.png`, listing `04-notes-archivees.png`) ; harness de capture complété (`store/tools/capture-shims.swift`, scène Archives) et README du dossier `store/` mis à jour.
+
+### Changed
+- L'ancienne page « bureau Mac interactif » est archivée dans `store/archive/site/`.
+- Laïus store (`description-store.md`) : archivage ajouté aux fonctionnalités clés FR/EN et lien GitHub Releases réel ; READMEs FR/EN : le site est décrit comme la landing bilingue.
+
 ## [2026.11.2] - 2026-11-11
 
 ### Added

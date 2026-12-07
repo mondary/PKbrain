@@ -1,0 +1,53 @@
+name: Sign Stable appcast
+
+# Stable signing-only job: the DMG is built locally (or by another runner) and
+# attached to the tagged GitHub release. This Ubuntu job downloads it, signs
+# the appcast item with the Sparkle key and commits the feed. Publishing then
+# does not depend on macOS runner availability.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (for example v2026.12.17)
+        required: true
+      short_version:
+        description: CFBundleShortVersionString (for example 2026.12.17)
+        required: true
+      bundle_version:
+        description: CFBundleVersion of the attached DMG
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download DMG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${{ inputs.tag }}" --pattern "PKbrain-${{ inputs.short_version }}.dmg" --clobber
+
+      - name: Sign Stable appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          TAG: ${{ inputs.tag }}
+          SHORT_VERSION: ${{ inputs.short_version }}
+          BUNDLE_VERSION: ${{ inputs.bundle_version }}
+        run: |
+          python3 -m pip install --quiet cryptography
+          awk 'BEGIN{p=0} /^## \[/{if(p)exit; p=1; next} p&&/^## /{exit} p' CHANGELOG.md > /tmp/notes.md
+          python3 scripts/sparkle_release.py "PKbrain-$SHORT_VERSION.dmg" "$TAG" "$SHORT_VERSION" "$BUNDLE_VERSION" mondary/PKbrain PKbrain 13.0 /tmp/notes.md
+
+      - name: Publish Stable appcast
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add appcast.xml
+          git commit -m "MAJ: appcast PKbrain ${{ inputs.short_version }}" || exit 0
+          git push origin HEAD:main
