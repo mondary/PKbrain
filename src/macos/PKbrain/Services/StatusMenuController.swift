@@ -202,6 +202,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         } else {
             menu.addItem(actionItem(localizedString("show_all_notes"), action: #selector(showAllNotes(_:)), shortcut: .showAllNotes, systemImage: "eye"))
         }
+        menu.addItem(stickAllNotesMenuItem())
         menu.addItem(actionItem(localizedString("show_list"), action: #selector(showList(_:)), shortcut: .showNotesList, systemImage: "list.bullet.rectangle"))
         menu.addItem(actionItem(localizedString("show_clipboard_drawer"), action: #selector(showClipboard(_:)), keyEquivalent: "v", modifiers: [.command, .shift], systemImage: "clipboard"))
         menu.addItem(actionItem(localizedString("show_clipboard_window"), action: #selector(showClipboardWindow(_:)), shortcut: .showClipboardWindow, systemImage: "macwindow"))
@@ -253,6 +254,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         } else {
             compact.addItem(actionItem(localizedString("show_all_notes"), action: #selector(showAllNotes(_:)), shortcut: .showAllNotes, systemImage: "eye"))
         }
+        compact.addItem(stickAllNotesMenuItem())
         compact.addItem(.separator())
         compact.addItem(actionItem(localizedString("settings"), action: #selector(showSettings(_:)), shortcut: .preferences, systemImage: "gearshape.fill"))
 
@@ -305,6 +307,32 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     /// Picto de menu : SF Symbol en template (adapte dark/light), 16×16 pour
     /// s'aligner sur les swatches de notes et le logo Ko-fi.
+    @objc private func stickAllNotes(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let side = NoteEdgePlacement.Side(rawValue: raw) else { return }
+        manager?.stickAllNotes(to: side)
+    }
+
+    private func stickAllNotesMenuItem() -> NSMenuItem {
+        let item = NSMenuItem(title: localizedString("stick_all_notes"), action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        for side in [NoteEdgePlacement.Side.top, .bottom, .left, .right] {
+            let title: String = switch side {
+            case .top: localizedString("position_top")
+            case .bottom: localizedString("position_bottom")
+            case .left: localizedString("position_left")
+            case .right: localizedString("position_right")
+            }
+            let sub = NSMenuItem(title: title, action: #selector(stickAllNotes(_:)), keyEquivalent: "")
+            sub.target = self
+            sub.representedObject = side.rawValue
+            submenu.addItem(sub)
+        }
+        item.submenu = submenu
+        Self.setInlineMenuIcon(Self.menuSymbol("pin.fill"), on: item)
+        return item
+    }
+
     private static func edgeMarker(_ side: NoteEdgePlacement.Side?) -> String {
         switch side {
         case .left: "  ◀"

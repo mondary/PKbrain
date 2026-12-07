@@ -19,6 +19,8 @@ final class NoteEdgeTab: NSPanel {
     private var start: NSPoint?
     private var startFrame = NSRect.zero
     private var dragged = false
+    var isDragging = false
+    var isSliding = false
 
     init(document: NoteDocument, side: NoteEdgePlacement.Side) {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
@@ -50,7 +52,11 @@ final class NoteEdgeTab: NSPanel {
     override func animationResizeTime(_ newFrame: NSRect) -> TimeInterval { 0.22 }
 
     func slide(to frame: NSRect) {
+        isSliding = true
         setFrame(frame, display: true, animate: !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+            self?.isSliding = false
+        }
     }
 
     override func sendEvent(_ event: NSEvent) {
@@ -61,6 +67,7 @@ final class NoteEdgeTab: NSPanel {
             start = point
             startFrame = frame
             dragged = false
+            isDragging = true
         case .leftMouseDragged:
             guard let start else { return }
             let dx = point.x - start.x, dy = point.y - start.y
@@ -74,6 +81,7 @@ final class NoteEdgeTab: NSPanel {
         case .leftMouseUp:
             guard start != nil else { return }
             start = nil
+            isDragging = false
             if dragged { onDrop?(point, frame) } else { onOpen?() }
         default:
             super.sendEvent(event)

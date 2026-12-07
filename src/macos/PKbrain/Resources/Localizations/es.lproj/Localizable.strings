@@ -35,6 +35,7 @@
 /* Menu Bar */
 "no_notes" = "Sin notas";
 "new_note" = "Nueva nota";
+"stick_all_notes" = "Pegar todas las notas";
 "show_all_notes" = "Mostrar todas las notas";
 "hide_all_notes" = "Ocultar todas las notas";
 "save_all_notes" = "Guardar todas las notas";

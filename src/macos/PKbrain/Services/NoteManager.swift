@@ -171,6 +171,30 @@ final class NoteManager {
         controller.dock(side, on: screen, center: center)
     }
 
+    /// Stick every active note to the same screen edge, spread along it.
+    func stickAllNotes(to side: NoteEdgePlacement.Side) {
+        guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
+        let area = screen.visibleFrame
+        let controllers = orderedControllers()
+        guard !controllers.isEmpty else { return }
+
+        let vertical = side.isVertical
+        let panelLong = min(NoteEdgeGeom.panelLong, vertical ? area.height : area.width)
+        let usable = max(0, (vertical ? area.height : area.width) - panelLong)
+        let count = CGFloat(controllers.count)
+
+        for (index, controller) in controllers.enumerated() {
+            let center: CGFloat
+            if vertical {
+                center = area.minY + panelLong / 2 + usable * (CGFloat(index) + 0.5) / count
+            } else {
+                center = area.minX + panelLong / 2 + usable * (CGFloat(index) + 0.5) / count
+            }
+            controller.dock(side, on: screen, center: center)
+        }
+        scheduleSave()
+    }
+
     func showAllNotes() {
         if controllers.isEmpty {
             if archived.isEmpty {

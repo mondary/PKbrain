@@ -225,6 +225,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.image = symbol
         }
         dockMenu.addItem(item)
+        dockMenu.addItem(stickAllNotesMenuItem())
         dockMenu.addItem(.separator())
         let updateItem = NSMenuItem(
             title: localizedString("about.checkForUpdates"),
@@ -238,6 +239,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func toggleAllNotesFromDock(_ sender: Any?) {
         performAllNotesToggle()
+    }
+
+    private func stickAllNotesMenuItem() -> NSMenuItem {
+        let item = NSMenuItem(title: localizedString("stick_all_notes"), action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        for side in [NoteEdgePlacement.Side.top, .bottom, .left, .right] {
+            let title: String = switch side {
+            case .top: localizedString("position_top")
+            case .bottom: localizedString("position_bottom")
+            case .left: localizedString("position_left")
+            case .right: localizedString("position_right")
+            }
+            let sub = NSMenuItem(title: title, action: #selector(stickAllNotes(_:)), keyEquivalent: "")
+            sub.target = self
+            sub.representedObject = side.rawValue
+            submenu.addItem(sub)
+        }
+        item.submenu = submenu
+        if let symbol = NSImage(systemSymbolName: "pin.fill", accessibilityDescription: nil) {
+            symbol.isTemplate = true
+            symbol.size = NSSize(width: 16, height: 16)
+            item.image = symbol
+        }
+        return item
+    }
+
+    @objc private func stickAllNotes(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let side = NoteEdgePlacement.Side(rawValue: raw) else { return }
+        manager.stickAllNotes(to: side)
     }
 
     @MainActor @objc private func checkForUpdatesFromDock(_ sender: Any?) {
@@ -830,6 +861,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let toggleAllNotesItem = menuItem(localizedString("show_all_notes"), action: #selector(showAllNotes(_:)), shortcut: .showAllNotes)
         windowMenu.addItem(toggleAllNotesItem)
         self.toggleAllNotesMenuItem = toggleAllNotesItem
+        windowMenu.addItem(stickAllNotesMenuItem())
         windowMenu.delegate = self
         windowMenu.addItem(menuItem(localizedString("show_notes_list"), action: #selector(showNotesList(_:)), shortcut: .showNotesList))
         windowMenu.addItem(menuItem(localizedString("clipboard"), action: #selector(showClipboard(_:)), key: "v", modifiers: [.command, .shift]))

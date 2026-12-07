@@ -344,6 +344,21 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
                 self.detachToCenter(on: screen)
             }
         }
+        // External window managers (PKwindowsManagement) can still move the
+        // tab through Accessibility. Snap it back to its edge placement.
+        NotificationCenter.default.publisher(for: NSWindow.didMoveNotification, object: tab)
+            .sink { [weak self, weak tab] _ in
+                guard let self, let tab, tab === self.edgeTab,
+                      !tab.isDragging, !tab.isSliding,
+                      let placement = self.noteDocument.edgePlacement,
+                      let screen = self.placementScreen(placement) else { return }
+                let expected = placement.tabFrame(in: screen.visibleFrame)
+                let frame = tab.frame
+                if abs(frame.minX - expected.minX) > 0.5 || abs(frame.minY - expected.minY) > 0.5 {
+                    tab.setFrame(expected, display: true)
+                }
+            }
+            .store(in: &cancellables)
         edgeTab = tab
         return tab
     }
