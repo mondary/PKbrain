@@ -5,10 +5,15 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.10] - 2026-12-07
+
+### Changed
+- L’alerte « Aucune mise à jour disponible » ne propose plus d’ouvrir GitHub : la mise à jour reste entièrement gérée par Sparkle dans l’application.
+
 ## [2026.12.9] - 2026-12-07
 
 ### Fixed
-- « Rechercher les mises à jour » explique désormais clairement quand la build installée est en avance sur le canal, avec un accès direct à la page Dev.
+- « Rechercher les mises à jour » explique désormais clairement quand la build installée est en avance sur le canal.
 - Les builds Dev locales portent un numéro technique immédiatement inférieur au prochain build publié, pour qu’une mise à jour publiée soit réellement proposée.
 - Le déploiement Dev se déclenche aussi depuis une branche `release/**`, plus seulement `dev`.
 
