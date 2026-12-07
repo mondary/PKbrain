@@ -487,6 +487,10 @@ struct AboutSettingsView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
+            Text(String(format: localizedString("about.installedVersion"), version))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.primary.opacity(0.025)))

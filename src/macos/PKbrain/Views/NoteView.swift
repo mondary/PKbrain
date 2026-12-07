@@ -89,16 +89,29 @@ struct NoteView: View {
             .focused($focus, equals: .title)
 
             if mode == .normal {
-                Menu {
-                    Button(localizedString("dock_note_left")) { onDock(.left) }
-                    Button(localizedString("dock_note_right")) { onDock(.right) }
-                } label: {
-                    Image(systemName: "rectangle.righthalf.inset.filled")
+                HStack(spacing: 0) {
+                    Button { onDock(.left) } label: {
+                        Image(systemName: "rectangle.lefthalf.inset.filled")
+                            .font(.system(size: 12, weight: .semibold))
+                            .frame(width: 22, height: 26)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(localizedString("dock_note_left"))
+                    .accessibilityLabel(localizedString("dock_note_left"))
+
+                    Button { onDock(.right) } label: {
+                        Image(systemName: "rectangle.righthalf.inset.filled")
+                            .font(.system(size: 12, weight: .semibold))
+                            .frame(width: 22, height: 26)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(localizedString("dock_note_right"))
+                    .accessibilityLabel(localizedString("dock_note_right"))
                 }
-                .menuStyle(.borderlessButton)
                 .frame(width: 44, height: 26)
-                .accessibilityLabel(localizedString("dock_note"))
-                .help(localizedString("dock_note"))
+                .foregroundStyle(document.theme.autoTextColorColor.opacity(0.8))
             } else {
                 Color.clear.frame(width: 44, height: 26)
             }

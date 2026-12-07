@@ -109,17 +109,10 @@ private struct NoteEdgePaper: View {
         }
     }
 
-    /// Only the corners away from the display edge are rounded. The edge side
-    /// is square and sits a few points off-screen, so it reads as tucked under
-    /// the display rather than as a floating card.
+    /// All four corners stay rounded: the paper is tilted and tucked under the
+    /// display edge, so no square corner can peek out of the screen.
     private func paper(height: CGFloat) -> some View {
-        let shape = UnevenRoundedRectangle(
-            topLeadingRadius: side == .left ? 0 : 10,
-            bottomLeadingRadius: side == .left ? 0 : 10,
-            bottomTrailingRadius: side == .left ? 10 : 0,
-            topTrailingRadius: side == .left ? 10 : 0,
-            style: .continuous
-        )
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         return ZStack {
             shape
                 .fill(document.theme.backgroundColor)

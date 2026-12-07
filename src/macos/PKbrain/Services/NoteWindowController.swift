@@ -9,6 +9,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
     private let onBecameKey: (UUID) -> Void
     private var cancellables: Set<AnyCancellable> = []
     private var isClosingProgrammatically = false
+    private var doubleClickMonitor: Any?
     private let allowsDocking: Bool
     private var edgeTab: NoteEdgeTab?
     private var moveTimer: Timer?
@@ -124,6 +125,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
             .store(in: &cancellables)
 
         applyPinned(document.pinned)
+        installDoubleClickDock()
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
             .sink { [weak self] _ in
                 guard let self, self.edgeTab?.isVisible == true else { return }
@@ -134,6 +136,12 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
 
     required init?(coder: NSCoder) {
         nil
+    }
+
+    deinit {
+        if let doubleClickMonitor {
+            NSEvent.removeMonitor(doubleClickMonitor)
+        }
     }
 
     func windowDidResize(_ notification: Notification) {
@@ -195,6 +203,39 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         }
         moveTimer = timer
         RunLoop.main.add(timer, forMode: .common)
+    }
+
+    /// A double-click anywhere on the title bar (except the editable title
+    /// itself) sticks the note to a random side. A single click on its tab
+    /// already brings it back to the center.
+    private func installDoubleClickDock() {
+        doubleClickMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            guard let self, self.allowsDocking, event.window === self.window,
+                  event.clickCount == 2, let content = self.window?.contentView
+            else { return event }
+            let location = event.locationInWindow
+            guard location.y >= content.bounds.height - 44 else { return event }
+            if let field = Self.firstTextField(in: content),
+               field.convert(field.bounds, to: nil).contains(location) {
+                return event
+            }
+            self.dockRandomly()
+            return nil
+        }
+    }
+
+    private func dockRandomly() {
+        guard let window, let screen = window.screen ?? NSScreen.main else { return }
+        let side: NoteEdgePlacement.Side = Bool.random() ? .left : .right
+        dock(side, on: screen, centerY: window.frame.midY)
+    }
+
+    private static func firstTextField(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField { return field }
+        for subview in view.subviews {
+            if let found = firstTextField(in: subview) { return found }
+        }
+        return nil
     }
 
     private static func nearEdge(_ point: NSPoint, of screen: NSScreen, margin: CGFloat) -> NoteEdgePlacement.Side? {

@@ -5,6 +5,16 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.15] - 2026-12-07
+
+### Changed
+- Languettes latérales : tous les coins restent arrondis et le bord incliné est davantage masqué par l’écran, sans coin carré visible.
+- Deux boutons toujours visibles dans la barre de titre collent la note au bord gauche ou droit.
+- Double-clic sur la barre de titre : la note se colle aléatoirement à gauche ou à droite ; un clic sur sa languette la ramène au centre.
+
+### Fixed
+- La version réellement installée est affichée à côté du bouton de mise à jour, pour la distinguer de la dernière version publiée.
+
 ## [2026.12.14] - 2026-12-07
 
 ### Changed
