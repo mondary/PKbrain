@@ -5,6 +5,11 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.29] - 2026-12-07
+
+### Changed
+- Page du store : galerie repensée en deux colonnes lisibles, titre « Tout ce que PKbrain sait faire », 31 cartes visuelles couvrant toutes les fonctionnalités (recherche, favoris, versions, corbeille, liste, import/export, sauvegardes, pkbrain://, menu bar, Sparkle, natif, etc.).
+
 ## [2026.12.28] - 2026-12-07
 
 ### Changed
