@@ -1,38 +1,62 @@
 import Foundation
 
 struct NoteEdgePlacement: Codable, Equatable {
-    enum Side: String, Codable { case left, right }
+    enum Side: String, Codable, CaseIterable {
+        case left, right, bottom, top
 
-    var side: Side
-    var fraction: Double   // Bottom to top, within the usable travel of the tab.
-    var displayID: UInt32
-
-    func tabFrame(in area: CGRect) -> CGRect {
-        let height = min(NoteEdgeGeom.panelHeight, area.height)
-        let width = min(NoteEdgeGeom.panelWidth, area.width)
-        // Part of the paper stays under the display; the inward margin holds
-        // the paper shadow, so the panel itself never shows.
-        return CGRect(x: side == .left
-                        ? area.minX - NoteEdgeGeom.underlap
-                        : area.maxX - (NoteEdgeGeom.panelWidth - NoteEdgeGeom.underlap),
-                      y: area.minY + (area.height - height) * fraction.clamped(to: 0...1),
-                      width: width, height: height)
+        var isVertical: Bool { self == .left || self == .right }
     }
 
-    mutating func place(centerY: CGFloat, in area: CGRect) {
-        let height = tabFrame(in: area).height
-        fraction = ((centerY - area.minY - height / 2) / max(1, area.height - height)).clamped(to: 0...1)
+    var side: Side
+    var fraction: Double   // Along the edge: bottom→top, or left→right.
+    var displayID: UInt32
+
+    var isVertical: Bool { side.isVertical }
+
+    func tabFrame(in area: CGRect) -> CGRect {
+        let vertical = isVertical
+        let long = min(NoteEdgeGeom.panelLong, vertical ? area.height : area.width)
+        let short = min(NoteEdgeGeom.panelShort, vertical ? area.width : area.height)
+        let width = vertical ? short : long
+        let height = vertical ? long : short
+        let fraction = self.fraction.clamped(to: 0...1)
+
+        let x: CGFloat
+        let y: CGFloat
+        switch side {
+        case .left:
+            x = area.minX - NoteEdgeGeom.underlap
+            y = area.minY + (area.height - height) * fraction
+        case .right:
+            x = area.maxX - (NoteEdgeGeom.panelShort - NoteEdgeGeom.underlap)
+            y = area.minY + (area.height - height) * fraction
+        case .bottom:
+            x = area.minX + (area.width - width) * fraction
+            y = area.minY - NoteEdgeGeom.underlap
+        case .top:
+            x = area.minX + (area.width - width) * fraction
+            y = area.maxY - (NoteEdgeGeom.panelShort - NoteEdgeGeom.underlap)
+        }
+        return CGRect(x: x, y: y, width: width, height: height)
+    }
+
+    mutating func place(center: CGFloat, in area: CGRect) {
+        let frame = tabFrame(in: area)
+        if isVertical {
+            fraction = ((center - area.minY - frame.height / 2) / max(1, area.height - frame.height)).clamped(to: 0...1)
+        } else {
+            fraction = ((center - area.minX - frame.width / 2) / max(1, area.width - frame.width)).clamped(to: 0...1)
+        }
     }
 }
 
 enum NoteEdgeGeom {
-    static let pageWidth: CGFloat = 44
-    static let visibleWidth: CGFloat = 30
+    static let pageLong: CGFloat = 112
+    static let pageShort: CGFloat = 44
+    static let panelLong: CGFloat = 132
+    static let panelShort: CGFloat = 56
     static let underlap: CGFloat = 14
     static let shadowMargin: CGFloat = 12
-    static let pageHeight: CGFloat = 112
-    static let panelWidth: CGFloat = 56
-    static let panelHeight: CGFloat = 132
     static let cornerRadius: CGFloat = 10
 }
 

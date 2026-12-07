@@ -177,7 +177,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             menu.addItem(emptyItem)
         } else {
             for note in notes {
-                let sideMarker = note.edgeSide.map { $0 == .left ? "  ◀" : "  ▶" } ?? ""
+                let sideMarker = Self.edgeMarker(note.edgeSide)
                 let item = NSMenuItem(
                     title: note.title.truncatedForMenu + sideMarker,
                     action: #selector(openNote(_:)),
@@ -186,7 +186,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
                 item.target = self
                 item.representedObject = note.id.uuidString
                 if let side = note.edgeSide {
-                    item.toolTip = localizedString(side == .left ? "position_left" : "position_right")
+                    item.toolTip = Self.edgeTitle(side)
                 }
                 let swatch = note.theme.menuSwatchImage
                 swatch.size = NSSize(width: 16, height: 16)
@@ -305,8 +305,26 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     /// Picto de menu : SF Symbol en template (adapte dark/light), 16×16 pour
     /// s'aligner sur les swatches de notes et le logo Ko-fi.
-    private static func menuSymbol(_ name: String) -> NSImage? {
-        let configuration = NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
+    private static func edgeMarker(_ side: NoteEdgePlacement.Side?) -> String {
+        switch side {
+        case .left: "  ◀"
+        case .right: "  ▶"
+        case .bottom: "  ▼"
+        case .top: "  ▲"
+        case nil: ""
+        }
+    }
+
+    private static func edgeTitle(_ side: NoteEdgePlacement.Side) -> String {
+        switch side {
+        case .left: localizedString("dock_note_left")
+        case .right: localizedString("dock_note_right")
+        case .bottom: localizedString("dock_note_bottom")
+        case .top: localizedString("dock_note_top")
+        }
+    }
+
+    private static func menuSymbol(_ name: String) -> NSImage? {        let configuration = NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
         let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
             .withSymbolConfiguration(configuration)
         image?.isTemplate = true

@@ -167,7 +167,8 @@ final class NoteManager {
     private func dockNote(_ id: UUID, side: NoteEdgePlacement.Side) {
         guard let controller = controllers[id], let window = controller.window,
               let screen = window.screen ?? NSScreen.main else { return }
-        controller.dock(side, on: screen, centerY: window.frame.midY)
+        let center = side.isVertical ? window.frame.midY : window.frame.midX
+        controller.dock(side, on: screen, center: center)
     }
 
     func showAllNotes() {

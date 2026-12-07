@@ -462,7 +462,9 @@
 "widgets.setup" = "Apri Aa in una nota e consenti la condivisione. Aggiungi PKbrain tramite Modifica widget sulla scrivania e scegli la nota.";
 "widgets.privacy" = "Vengono copiate solo le note autorizzate. Le note archiviate o eliminate vengono rimosse. I file Markdown originali non cambiano.";
 "dock_note" = "Attacca questa nota a un bordo";
-"title_bar_dock_hint" = "Doppio clic a sinistra: attacca a sinistra; a destra: attacca a destra.";
+"title_bar_dock_hint" = "Doppio clic a sinistra o a destra della barra del titolo per attaccare su quel lato; doppio clic al centro della barra delle azioni per attaccare in basso.";
+"dock_note_bottom" = "Attacca al bordo inferiore";
+"dock_note_top" = "Attacca al bordo superiore";
 "dock_note_left" = "Attacca al bordo sinistro";
 "dock_note_right" = "Attacca al bordo destro";
 "detach_note" = "Stacca la nota";

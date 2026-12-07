@@ -462,7 +462,9 @@
 "widgets.setup" = "Öffnen Sie Aa in einer Notiz und erlauben Sie die Freigabe. Fügen Sie PKbrain über Widgets bearbeiten zum Desktop hinzu und wählen Sie die Notiz.";
 "widgets.privacy" = "Nur freigegebene Notizen werden kopiert. Archivierte oder gelöschte Notizen werden entfernt. Die ursprünglichen Markdown-Dateien bleiben unverändert.";
 "dock_note" = "Diese Notiz am Rand anheften";
-"title_bar_dock_hint" = "Doppelklick links: links anheften; rechts: rechts anheften.";
+"title_bar_dock_hint" = "Doppelklick links oder rechts in der Titelleiste heftet die Notiz an diese Seite; Doppelklick in der Mitte der Aktionsleiste heftet sie unten an.";
+"dock_note_bottom" = "Am unteren Rand anheften";
+"dock_note_top" = "Am oberen Rand anheften";
 "dock_note_left" = "Am linken Rand anheften";
 "dock_note_right" = "Am rechten Rand anheften";
 "detach_note" = "Notiz lösen";

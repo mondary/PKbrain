@@ -124,6 +124,8 @@ struct NoteView: View {
         .contextMenu {
             Button(localizedString("dock_note_left")) { onDock(.left) }
             Button(localizedString("dock_note_right")) { onDock(.right) }
+            Button(localizedString("dock_note_bottom")) { onDock(.bottom) }
+            Button(localizedString("dock_note_top")) { onDock(.top) }
         }
     }
 
@@ -132,6 +134,8 @@ struct NoteView: View {
             iconButton("plus", help: localizedString("new_sticky_note"), action: onNew)
             iconButton("trash", role: .destructive, help: localizedString("delete_sticky_note"), action: onDelete)
             iconButton("archivebox", help: localizedString("archive_note"), action: onArchive)
+            iconButton("rectangle.bottomhalf.inset.filled", help: localizedString("dock_note_bottom")) { onDock(.bottom) }
+            iconButton("rectangle.tophalf.inset.filled", help: localizedString("dock_note_top")) { onDock(.top) }
 
             Spacer()
 
@@ -182,6 +186,8 @@ struct NoteView: View {
         .contextMenu {
             Button(localizedString("dock_note_left")) { onDock(.left) }
             Button(localizedString("dock_note_right")) { onDock(.right) }
+            Button(localizedString("dock_note_bottom")) { onDock(.bottom) }
+            Button(localizedString("dock_note_top")) { onDock(.top) }
         }
     }
 

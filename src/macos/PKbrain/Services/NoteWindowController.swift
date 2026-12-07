@@ -11,6 +11,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
     private var isClosingProgrammatically = false
     private var doubleClickMonitor: Any?
     private let allowsDocking: Bool
+    private let settings: AppSettings
     private var edgeTab: NoteEdgeTab?
     private var moveTimer: Timer?
     var siblingPlacements: (() -> [NoteEdgePlacement])?
@@ -40,6 +41,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         self.noteDocument = document
         self.onDocumentChanged = onDocumentChanged
         self.onBecameKey = onBecameKey
+        self.settings = settings
         allowsDocking = mode == .normal
 
         let rootView = NoteView(
@@ -71,7 +73,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
             height: requestedSize.height
         )
 
-        let window = NSWindow(
+        let window = NoteWindow(
             contentRect: requestedRect,
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
@@ -200,15 +202,15 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
             guard let self, let window = self.window, window.isVisible, window.frame != original,
                   let screen = NSScreen.atNotePointer(point),
                   let side = Self.nearEdge(point, of: screen, margin: 20) else { return }
-            self.dock(side, on: screen, centerY: point.y)
+            let center = side.isVertical ? point.y : point.x
+            self.dock(side, on: screen, center: center)
         }
         moveTimer = timer
         RunLoop.main.add(timer, forMode: .common)
     }
 
-    /// A double-click on the title bar sticks the note to the matching side:
-    /// left half docks left, right half docks right. A single click on its tab
-    /// already brings it back to the center.
+    /// Title bar: double-click left/right half to dock on that side. Bottom
+    /// action bar: double-click its centre to dock at the bottom of the screen.
     private func installDoubleClickDock() {
         doubleClickMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
             guard let self, self.allowsDocking, event.window === self.window,
@@ -216,23 +218,38 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
                   let window = self.window, let screen = window.screen ?? NSScreen.main
             else { return event }
             let location = event.locationInWindow
-            guard location.y >= content.bounds.height - 44 else { return event }
-            let side: NoteEdgePlacement.Side = location.x < content.bounds.midX ? .left : .right
-            self.dock(side, on: screen, centerY: window.frame.midY)
-            return nil
+
+            if location.y >= content.bounds.height - 44 {
+                let side: NoteEdgePlacement.Side = location.x < content.bounds.midX ? .left : .right
+                self.dock(side, on: screen, center: window.frame.midY)
+                return nil
+            }
+
+            if !self.settings.hideActionBar,
+               location.y <= 44,
+               location.x > content.bounds.width * 0.33,
+               location.x < content.bounds.width * 0.67 {
+                self.dock(.bottom, on: screen, center: window.frame.midX)
+                return nil
+            }
+
+            return event
         }
     }
 
     private static func nearEdge(_ point: NSPoint, of screen: NSScreen, margin: CGFloat) -> NoteEdgePlacement.Side? {
-        if point.x <= screen.visibleFrame.minX + margin { return .left }
-        if point.x >= screen.visibleFrame.maxX - margin { return .right }
+        let area = screen.visibleFrame
+        if point.x <= area.minX + margin { return .left }
+        if point.x >= area.maxX - margin { return .right }
+        if point.y <= area.minY + margin { return .bottom }
+        if point.y >= area.maxY - margin { return .top }
         return nil
     }
 
-    func dock(_ side: NoteEdgePlacement.Side, on screen: NSScreen, centerY: CGFloat) {
+    func dock(_ side: NoteEdgePlacement.Side, on screen: NSScreen, center: CGFloat) {
         guard allowsDocking, let window else { return }
         var placement = NoteEdgePlacement(side: side, fraction: 0, displayID: screen.noteDisplayID)
-        placement.place(centerY: centerY, in: screen.visibleFrame)
+        placement.place(center: center, in: screen.visibleFrame)
         placement = adjustedPlacement(placement, in: screen.visibleFrame)
         let start = edgeTab?.frame ?? window.frame
         let wasFree = noteDocument.edgePlacement == nil
@@ -245,51 +262,54 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         tab.setFrame(start, display: false)
         tab.orderFrontRegardless()
         window.orderOut(nil)
+        (window as? NoteWindow)?.accessibilitySubroleOverride = .floatingWindow
         tab.slide(to: placement.tabFrame(in: screen.visibleFrame))
         if wasFree { notifyDeck() }
     }
 
-    /// Tabs on the same edge shingle slightly (about 5% of their height)
-    /// instead of sitting edge-to-edge or covering each other completely.
+    /// Tabs on the same edge shingle slightly (about 5% of their visible
+    /// length) instead of sitting edge-to-edge or covering each other.
     private func adjustedPlacement(_ placement: NoteEdgePlacement, in area: CGRect) -> NoteEdgePlacement {
+        let vertical = placement.side.isVertical
         let siblings = (siblingPlacements?() ?? [])
             .filter { $0.side == placement.side && $0.displayID == placement.displayID }
             .map { $0.tabFrame(in: area) }
         guard !siblings.isEmpty else { return placement }
 
         let frame = placement.tabFrame(in: area)
-        // The paper is shorter than its panel: account for that padding plus
-        // 5% of the visible paper, so the papers themselves overlap by 5%.
-        let panelPadding = max(0, frame.height - NoteEdgeGeom.pageHeight)
-        let allowedOverlap = panelPadding + NoteEdgeGeom.pageHeight * 0.05
+        let edgeLength = vertical ? frame.height : frame.width
+        let panelPadding = max(0, edgeLength - NoteEdgeGeom.pageLong)
+        let allowedOverlap = panelPadding + NoteEdgeGeom.pageLong * 0.05
+
+        func overlapLength(_ lhs: CGRect, _ rhs: CGRect) -> CGFloat {
+            let intersection = lhs.intersection(rhs)
+            guard !intersection.isNull else { return 0 }
+            return vertical ? intersection.height : intersection.width
+        }
 
         func collides(_ candidate: CGRect) -> Bool {
-            siblings.contains { sibling in
-                let intersection = sibling.intersection(candidate)
-                return !intersection.isNull && intersection.height > allowedOverlap + 0.5
-            }
+            siblings.contains { overlapLength($0, candidate) > allowedOverlap + 0.5 }
         }
 
         if !collides(frame) { return placement }
 
-        let requested = frame.midY
+        let requested = vertical ? frame.midY : frame.midX
         var candidates: [CGFloat] = [requested]
         for sibling in siblings {
-            candidates.append(sibling.minY - frame.height / 2 + allowedOverlap)
-            candidates.append(sibling.maxY + frame.height / 2 - allowedOverlap)
+            let minEdge = vertical ? sibling.minY : sibling.minX
+            let maxEdge = vertical ? sibling.maxY : sibling.maxX
+            candidates.append(minEdge - edgeLength / 2 + allowedOverlap)
+            candidates.append(maxEdge + edgeLength / 2 - allowedOverlap)
         }
 
         var best = placement
         var bestOverlap = CGFloat.greatestFiniteMagnitude
         for center in candidates.sorted(by: { abs($0 - requested) < abs($1 - requested) }) {
             var candidate = placement
-            candidate.place(centerY: center, in: area)
+            candidate.place(center: center, in: area)
             let candidateFrame = candidate.tabFrame(in: area)
             if !collides(candidateFrame) { return candidate }
-            let overlap = siblings.map { sibling -> CGFloat in
-                let intersection = sibling.intersection(candidateFrame)
-                return intersection.isNull ? 0 : intersection.height
-            }.max() ?? 0
+            let overlap = siblings.map { overlapLength($0, candidateFrame) }.max() ?? 0
             if overlap < bestOverlap {
                 bestOverlap = overlap
                 best = candidate
@@ -307,13 +327,19 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
                   let screen = NSScreen.screens.first(where: { $0.noteDisplayID == placement.displayID })
                       ?? NSScreen.main
             else { return }
-            let centerY = self.edgeTab?.frame.midY ?? self.window?.frame.midY ?? screen.visibleFrame.midY
-            self.dock(side, on: screen, centerY: centerY)
+            let center: CGFloat
+            if side.isVertical {
+                center = self.edgeTab?.frame.midY ?? self.window?.frame.midY ?? screen.visibleFrame.midY
+            } else {
+                center = self.edgeTab?.frame.midX ?? self.window?.frame.midX ?? screen.visibleFrame.midX
+            }
+            self.dock(side, on: screen, center: center)
         }
-        tab.onDrop = { [weak self] point, centerY in
+        tab.onDrop = { [weak self] point, panelFrame in
             guard let self, let screen = NSScreen.atNotePointer(point) else { return }
             if let side = Self.nearEdge(point, of: screen, margin: 66) {
-                self.dock(side, on: screen, centerY: centerY)
+                let center = side.isVertical ? panelFrame.midY : panelFrame.midX
+                self.dock(side, on: screen, center: center)
             } else {
                 self.detachToCenter(on: screen)
             }
@@ -343,6 +369,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         if edgeTab?.isVisible == true { edgeTab?.slide(to: target) }
         window.setFrame(target, display: true)
         noteDocument.edgePlacement = nil
+        (window as? NoteWindow)?.accessibilitySubroleOverride = .standardWindow
         if !noteDocument.pinned { window.level = .floating }
         window.makeKeyAndOrderFront(nil)
         window.orderFrontRegardless()
@@ -437,8 +464,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         return NSRect(x: x, y: y, width: width, height: height)
     }
 
-    private static func positionWindowRandomly(_ window: NSWindow, requestedSize: NSSize) {
-        let visibleFrame = window.screen?.visibleFrame ?? NSScreen.main?.visibleFrame
+    private static func positionWindowRandomly(_ window: NSWindow, requestedSize: NSSize) {        let visibleFrame = window.screen?.visibleFrame ?? NSScreen.main?.visibleFrame
         guard let visibleFrame else {
             window.center()
             return
@@ -462,5 +488,15 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate {
         let y = (centerY + dy).clamped(to: minY...maxY)
 
         window.setFrameOrigin(NSPoint(x: x, y: y))
+    }
+}
+
+/// The note window can hide its Accessibility subrole while docked, so the
+/// window manager's "center all windows" ignores a note that is only a tab.
+final class NoteWindow: NSWindow {
+    var accessibilitySubroleOverride: NSAccessibility.Subrole?
+
+    override func accessibilitySubrole() -> NSAccessibility.Subrole? {
+        accessibilitySubroleOverride ?? super.accessibilitySubrole()
     }
 }

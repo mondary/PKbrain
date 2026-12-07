@@ -7,12 +7,27 @@ struct NoteEdgeChecks {
         var placement = NoteEdgePlacement(side: .left, fraction: 0.5, displayID: 15)
         precondition(placement.tabFrame(in: area).midY == area.midY)
         precondition(placement.tabFrame(in: area).minX == area.minX - 14)
-        placement.place(centerY: -100, in: area)
+        placement.place(center: -100, in: area)
         precondition(placement.tabFrame(in: area).minY == area.minY)
         placement.side = .right
-        placement.place(centerY: 2200, in: area)
+        placement.place(center: 2200, in: area)
         precondition(placement.tabFrame(in: area).maxY == area.maxY)
         precondition(placement.tabFrame(in: area).maxX == area.maxX + 14)
+
+        var bottom = NoteEdgePlacement(side: .bottom, fraction: 0.5, displayID: 15)
+        precondition(bottom.tabFrame(in: area).midX == area.midX)
+        precondition(bottom.tabFrame(in: area).minY == area.minY - 14)
+        precondition(bottom.tabFrame(in: area).width == 132)
+        precondition(bottom.tabFrame(in: area).height == 56)
+        bottom.place(center: area.minX - 100, in: area)
+        precondition(bottom.tabFrame(in: area).minX == area.minX)
+        bottom.place(center: area.maxX + 100, in: area)
+        precondition(bottom.tabFrame(in: area).maxX == area.maxX)
+
+        let top = NoteEdgePlacement(side: .top, fraction: 0.5, displayID: 15)
+        precondition(top.tabFrame(in: area).maxY == area.maxY + 14)
+        precondition(top.tabFrame(in: area).width == 132)
+        precondition(top.tabFrame(in: area).height == 56)
 
         // Seed an isolated legacy file, bypassing imports from the user's Mac.
         let directory = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("PKbrain")

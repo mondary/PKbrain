@@ -13,7 +13,7 @@ extension NSScreen {
 
 /// A separate, tab-sized window keeps the space between docked notes clickable.
 final class NoteEdgeTab: NSPanel {
-    var onDrop: ((NSPoint, CGFloat) -> Void)?
+    var onDrop: ((NSPoint, NSRect) -> Void)?
     var onOpen: (() -> Void)?
     var onDock: ((NoteEdgePlacement.Side) -> Void)?
     private var start: NSPoint?
@@ -29,6 +29,7 @@ final class NoteEdgeTab: NSPanel {
         hidesOnDeactivate = false
         isMovable = false
         isReleasedWhenClosed = false
+        isFloatingPanel = true
         // Keep individual tabs reachable above the optional full-length edge deck.
         level = .init(rawValue: NSWindow.Level.floating.rawValue + 1)
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
@@ -38,6 +39,12 @@ final class NoteEdgeTab: NSPanel {
             open: { [weak self] in self?.onOpen?() },
             dock: { [weak self] side in self?.onDock?(side) }
         ))
+    }
+
+    /// The window manager enumerates Accessibility windows; a floating-panel
+    /// subrole keeps these stickers out of "center all windows" / tiling.
+    override func accessibilitySubrole() -> NSAccessibility.Subrole? {
+        .floatingWindow
     }
 
     override func animationResizeTime(_ newFrame: NSRect) -> TimeInterval { 0.22 }
@@ -67,7 +74,7 @@ final class NoteEdgeTab: NSPanel {
         case .leftMouseUp:
             guard start != nil else { return }
             start = nil
-            if dragged { onDrop?(point, frame.midY) } else { onOpen?() }
+            if dragged { onDrop?(point, frame) } else { onOpen?() }
         default:
             super.sendEvent(event)
         }
@@ -80,15 +87,13 @@ private struct NoteEdgePaper: View {
     let open: () -> Void
     let dock: (NoteEdgePlacement.Side) -> Void
 
-    // The paper is wider than what the screen shows. Its edge side slides
-    // under the display, so only the inward rounded corners are visible and
-    // the cut at the screen boundary stays straight.
-    private let pageWidth = NoteEdgeGeom.pageWidth
-    private let visibleWidth = NoteEdgeGeom.visibleWidth
+    private let pageLong = NoteEdgeGeom.pageLong
+    private let pageShort = NoteEdgeGeom.pageShort
     private let underlap = NoteEdgeGeom.underlap
     private let shadowMargin = NoteEdgeGeom.shadowMargin
-    private let pageHeight = NoteEdgeGeom.pageHeight
     private let radius = NoteEdgeGeom.cornerRadius
+
+    private var isVertical: Bool { side.isVertical }
 
     private var title: String {
         document.title.isEmpty ? localizedString("untitled") : document.title
@@ -96,17 +101,24 @@ private struct NoteEdgePaper: View {
 
     var body: some View {
         GeometryReader { geo in
-            let height = min(pageHeight, max(60, geo.size.height - 20))
-            HStack(spacing: 0) {
-                if side == .right {
-                    Color.clear.frame(width: shadowMargin)
+            let long = min(pageLong, max(60, (isVertical ? geo.size.height : geo.size.width) - 20))
+            if isVertical {
+                HStack(spacing: 0) {
+                    if side == .right { Color.clear.frame(width: shadowMargin) }
+                    paper(long: long)
+                    if side == .left { Color.clear.frame(width: shadowMargin) }
                 }
-                paper(height: height)
-                if side == .left {
-                    Color.clear.frame(width: shadowMargin)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                VStack(spacing: 0) {
+                    if side == .bottom { Color.clear.frame(height: shadowMargin) }
+                    paper(long: long)
+                    if side == .top { Color.clear.frame(height: shadowMargin) }
                 }
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
@@ -117,35 +129,89 @@ private struct NoteEdgePaper: View {
         .contextMenu {
             Button(localizedString("detach_note")) { open() }
             Divider()
-            if side == .left {
-                Button(localizedString("dock_note_right")) { dock(.right) }
-            } else {
-                Button(localizedString("dock_note_left")) { dock(.left) }
+            ForEach(NoteEdgePlacement.Side.allCases.filter { $0 != side }, id: \.self) { other in
+                Button(dockTitle(for: other)) { dock(other) }
             }
         }
     }
 
-    private func paper(height: CGFloat) -> some View {
-        let edge = underlap / pageWidth
-        let anchor = UnitPoint(x: side == .left ? edge : 1 - edge, y: 0.5)
+    private func paper(long: CGFloat) -> some View {
+        let width = isVertical ? pageShort : long
+        let height = isVertical ? long : pageShort
+        let anchor: UnitPoint
+        let rotation: Double
+        switch side {
+        case .left:
+            anchor = UnitPoint(x: underlap / pageShort, y: 0.5)
+            rotation = -10
+        case .right:
+            anchor = UnitPoint(x: 1 - underlap / pageShort, y: 0.5)
+            rotation = 10
+        case .bottom:
+            anchor = UnitPoint(x: 0.5, y: 1 - underlap / pageShort)
+            rotation = 10
+        case .top:
+            anchor = UnitPoint(x: 0.5, y: underlap / pageShort)
+            rotation = -10
+        }
+
         return ZStack {
             RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .fill(document.theme.backgroundColor)
-                .shadow(color: .black.opacity(0.3), radius: 6, x: side == .left ? 4 : -4, y: 2)
+                .shadow(color: .black.opacity(0.3), radius: 6, x: shadowX, y: shadowY)
 
-            Text(title.uppercased())
-                .font(.system(size: 10, weight: .semibold))
-                .tracking(0.7)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .foregroundStyle(document.theme.autoTextColorColor)
-                .frame(width: max(20, height - 18), height: visibleWidth)
+            label(long: long)
+        }
+        .frame(width: width, height: height)
+        .rotationEffect(.degrees(rotation), anchor: anchor)
+    }
+
+    @ViewBuilder
+    private func label(long: CGFloat) -> some View {
+        let text = Text(title.uppercased())
+            .font(.system(size: 10, weight: .semibold))
+            .tracking(0.7)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .foregroundStyle(document.theme.autoTextColorColor)
+
+        if isVertical {
+            text
+                .frame(width: max(20, long - 18), height: pageShort)
                 .rotationEffect(.degrees(side == .left ? 90 : -90))
-                .frame(width: visibleWidth, height: height)
+                .frame(width: pageShort, height: long)
                 // Centre the label in the visible slice, not under the screen.
                 .offset(x: side == .left ? underlap / 2 : -underlap / 2)
+        } else {
+            text
+                .frame(width: max(20, long - 18), height: pageShort)
+                .frame(width: long, height: pageShort)
+                .offset(y: side == .bottom ? -underlap / 2 : underlap / 2)
         }
-        .frame(width: pageWidth, height: height)
-        .rotationEffect(.degrees(side == .left ? -10 : 10), anchor: anchor)
+    }
+
+    private var shadowX: CGFloat {
+        switch side {
+        case .left: 4
+        case .right: -4
+        case .bottom, .top: 0
+        }
+    }
+
+    private var shadowY: CGFloat {
+        switch side {
+        case .bottom: 4
+        case .top: -4
+        case .left, .right: 2
+        }
+    }
+
+    private func dockTitle(for side: NoteEdgePlacement.Side) -> String {
+        switch side {
+        case .left: localizedString("dock_note_left")
+        case .right: localizedString("dock_note_right")
+        case .bottom: localizedString("dock_note_bottom")
+        case .top: localizedString("dock_note_top")
+        }
     }
 }
