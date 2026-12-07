@@ -5,6 +5,23 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.19] - 2026-12-07
+
+### Note pour MIKA
+La V4 est la première version officielle Stable des notes latérales : collez chaque note au bord gauche ou droit, à la hauteur voulue, et ramenez-la au centre d’un clic.
+
+### Added
+- V4 majeure : notes latérales individuelles, languettes colorées, hauteur libre et retour au centre.
+- Double-clic sur la moitié gauche ou droite de la barre de titre pour coller la note du côté correspondant.
+- Boutons toujours visibles pour coller à gauche et à droite, menu contextuel de la note et de la languette.
+
+### Changed
+- Le bouton de mise à jour affiche « Mettre à jour vers … » et la page À propos affiche la version réellement installée.
+
+### Fixed
+- Les builds locales utilisent la configuration release : Sparkle et « Rechercher les mises à jour » fonctionnent comme dans la build publiée.
+- Clic droit sur l’icône du Dock : « Rechercher les mises à jour… » est actif.
+
 ## [2026.12.18] - 2026-12-07
 
 ### Changed

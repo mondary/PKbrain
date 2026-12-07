@@ -1,9 +1,9 @@
 # PKbrain
-## 🔥 V3 - MAJOR UPDATE
+## 🔥 V4 - MAJOR UPDATE
 
 ![Project icon](icon.png)
 
-version **2026.12.18** — [Changelog](CHANGELOG.md)
+version **2026.12.19** — [Changelog](CHANGELOG.md)
 
 [🇫🇷 FR](README.md) · [🇬🇧 EN](README_en.md)
 
