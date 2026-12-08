@@ -122,5 +122,14 @@
         <description><![CDATA[<h4>Added</h4><ul><li>Menu « Sticker toutes les notes » avec sous-menu haut, bas, gauche, droite, dans le menu de la barre des menus, le menu Fenêtre et le menu du Dock.</li></ul><h4>Fixed</h4><ul><li>Les languettes restent à leur bord quand PKwindowsManagement recentre toutes les fenêtres : leur position est verrouillée après un déplacement externe.</li></ul>]]></description>
         <enclosure url="https://github.com/mondary/PKbrain/releases/download/v2026.12.24/PKbrain-2026.12.24.dmg" type="application/octet-stream" sparkle:edSignature="/sTp5RaL0tHBvihWLVTUh5mz8X39xzSks7/cQOSFLwtdYPUkOXRSPKtEQfRhpcPtCzpMQBCutGJVGFcS+JMfAg==" length="7800903" />
       </item>
+      <item>
+        <title>PKbrain 2026.12.31</title>
+        <pubDate>Tue, 08 Dec 2026 13:56:57 +0000</pubDate>
+        <sparkle:version>1796738113</sparkle:version>
+        <sparkle:shortVersionString>2026.12.31</sparkle:shortVersionString>
+        <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+        <description><![CDATA[<h4>Fixed</h4><ul><li>« Redémarrer PKbrain » relance réellement l’app : le helper détaché attend la fermeture du processus avant de relancer, au lieu de quitter sans rien faire. Utilisé aussi par le changement de langue.</li></ul>]]></description>
+        <enclosure url="https://github.com/mondary/PKbrain/releases/download/v2026.12.31/PKbrain-2026.12.31.dmg" type="application/octet-stream" sparkle:edSignature="R2zlFcNjZ5PGTaCx8hqDYb+bW1OWDqxGx8rEARC+DZ9nweirMZslGX03gNUXY+iiCN6EHmAPT8EB4h3QUhp2DQ==" length="7802338" />
+      </item>
   </channel>
 </rss>
