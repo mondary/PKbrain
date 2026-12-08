@@ -669,12 +669,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func restartApp(_ sender: Any?) {
         manager.saveNow()
 
-        let url = URL(fileURLWithPath: Bundle.main.resourcePath!)
-        let path = url.deletingLastPathComponent().deletingLastPathComponent().absoluteString
+        let bundlePath = Bundle.main.bundlePath
+        let pid = ProcessInfo.processInfo.processIdentifier
+
+        // Détaché : ce helper attend la mort de ce processus, puis relance
+        // l'app. `open` direct ne marche pas — LaunchServices réactive
+        // l'instance mourante au lieu d'en lancer une nouvelle, et l'app
+        // quitte sans jamais se relancer.
         let task = Process()
-        task.launchPath = "/usr/bin/open"
-        task.arguments = [path]
-        task.launch()
+        task.executableURL = URL(fileURLWithPath: "/bin/sh")
+        task.arguments = ["-c", """
+        for _ in $(seq 1 150); do
+            kill -0 \(pid) 2>/dev/null || break
+            sleep 0.1
+        done
+        exec /usr/bin/open -n "\(bundlePath)"
+        """]
+        task.standardOutput = FileHandle.nullDevice
+        task.standardError = FileHandle.nullDevice
+        do {
+            try task.run()
+        } catch {
+            NSLog("PKbrainMac: relaunch impossible (helper): %@", error.localizedDescription)
+            return
+        }
 
         NSApp.terminate(nil)
     }

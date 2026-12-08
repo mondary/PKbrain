@@ -5,6 +5,11 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.31] - 2026-12-08
+
+### Fixed
+- « Redémarrer PKbrain » relance réellement l’app : le helper détaché attend la fermeture du processus avant de relancer, au lieu de quitter sans rien faire. Utilisé aussi par le changement de langue.
+
 ## [2026.12.30] - 2026-12-07
 
 ### Fixed
