@@ -122,6 +122,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
     case showAllNotes
     case showNotesList
     case showClipboardWindow
+    case showClipboardDrawer
     case screenshotOCR
     case saveAllNotes
     case preferences
@@ -144,6 +145,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
         case .showAllNotes: localizedString("show_all_notes")
         case .showNotesList: localizedString("show_notes_list")
         case .showClipboardWindow: localizedString("show_clipboard_window")
+        case .showClipboardDrawer: localizedString("show_clipboard_drawer")
         case .screenshotOCR: localizedString("screenshot_ocr")
         case .saveAllNotes: localizedString("save_all_notes")
         case .preferences: localizedString("preferences")
@@ -160,7 +162,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
 
     var group: String {
         switch self {
-        case .focusLastNoteGlobal, .newNoteGlobal, .newStickyNote, .showAllNotes, .showNotesList, .showClipboardWindow, .screenshotOCR, .saveAllNotes, .preferences:
+        case .focusLastNoteGlobal, .newNoteGlobal, .newStickyNote, .showAllNotes, .showNotesList, .showClipboardWindow, .showClipboardDrawer, .screenshotOCR, .saveAllNotes, .preferences:
             localizedString("shortcut_group_app")
         case .closeNoteWindow, .deleteStickyNote, .toggleList, .emojiSymbols, .toggleMonospace, .zoomIn, .zoomOut, .actualSize:
             localizedString("shortcut_group_note")
@@ -179,6 +181,10 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
         case .showAllNotes: KeyboardShortcutSetting(key: "a", modifier: .commandOption)
         case .showNotesList: KeyboardShortcutSetting(key: "l", modifier: .commandOption)
         case .showClipboardWindow: KeyboardShortcutSetting(key: "v", modifier: .commandOption)
+        // Ne pas utiliser Cmd+Shift+V : c'est le raccourci standard des
+        // gestionnaires d'historique (Paste, PastePal, Maccy). Un raccourci
+        // global PKbrain le volerait à l'application active.
+        case .showClipboardDrawer: KeyboardShortcutSetting(key: "v", modifier: .controlOption)
         case .screenshotOCR: KeyboardShortcutSetting(key: "o", modifier: .commandOption)
         case .saveAllNotes: KeyboardShortcutSetting(key: "s", modifier: .command)
         case .preferences: KeyboardShortcutSetting(key: ",", modifier: .command)

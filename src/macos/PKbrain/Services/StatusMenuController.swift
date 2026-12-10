@@ -204,7 +204,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
         menu.addItem(stickAllNotesMenuItem())
         menu.addItem(actionItem(localizedString("show_list"), action: #selector(showList(_:)), shortcut: .showNotesList, systemImage: "list.bullet.rectangle"))
-        menu.addItem(actionItem(localizedString("show_clipboard_drawer"), action: #selector(showClipboard(_:)), keyEquivalent: "v", modifiers: [.command, .shift], systemImage: "clipboard"))
+        menu.addItem(actionItem(localizedString("show_clipboard_drawer"), action: #selector(showClipboard(_:)), shortcut: .showClipboardDrawer, systemImage: "clipboard"))
         menu.addItem(actionItem(localizedString("show_clipboard_window"), action: #selector(showClipboardWindow(_:)), shortcut: .showClipboardWindow, systemImage: "macwindow"))
         menu.addItem(actionItem(localizedString("screenshot_ocr"), action: #selector(runScreenshotOCR(_:)), shortcut: .screenshotOCR, systemImage: "text.viewfinder"))
         menu.addItem(actionItem(

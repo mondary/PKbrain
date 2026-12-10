@@ -34,10 +34,12 @@ DIST_DIR="$REPO_ROOT/releases"
 # SwiftUI (@State) — le plugin SwiftUIMacros est absent du toolchain. Retomber
 # sur le dernier SDK 26.x fonctionnel quand il est présent et qu'aucun Xcode
 # n'est sélectionné.
+SWIFT_BUILD_SDK_ARGS=()
 if [[ -z "${SDKROOT:-}" ]] && ! xcode-select -p 2>/dev/null | grep -q "Xcode"; then
   LEGACY_SDK="$(find /Library/Developer/CommandLineTools/SDKs -maxdepth 1 -name 'MacOSX26.*.sdk' 2>/dev/null | sort -V | tail -1)"
   if [[ -n "$LEGACY_SDK" ]]; then
     export SDKROOT="$LEGACY_SDK"
+    SWIFT_BUILD_SDK_ARGS=(--sdk "$LEGACY_SDK")
     echo "SDK: utilisation de $SDKROOT (macros SwiftUI incompatibles SDK 27.x)"
   fi
 fi
@@ -65,8 +67,8 @@ fi
 cd "$ROOT_DIR"
 # Build release, comme la version publiée : en debug Sparkle est désactivé
 # (`#if DEBUG`), donc « Rechercher les mises à jour » ne ferait rien.
-swift build -c release
-BUILD_DIR="$(swift build -c release --show-bin-path)"
+swift build -c release ${SWIFT_BUILD_SDK_ARGS[@]+"${SWIFT_BUILD_SDK_ARGS[@]}"}
+BUILD_DIR="$(swift build -c release --show-bin-path ${SWIFT_BUILD_SDK_ARGS[@]+"${SWIFT_BUILD_SDK_ARGS[@]}"})"
 BUILD_BINARY="$BUILD_DIR/$APP_NAME"
 
 # Keep legacy path for older docs/scripts: dist -> releases.

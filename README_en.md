@@ -3,7 +3,7 @@
 
 ![Project icon](icon.png)
 
-version **2026.12.31** — [Changelog](CHANGELOG.md)
+version **2026.12.32** — [Changelog](CHANGELOG.md)
 
 [🇬🇧 EN](README_en.md) · [🇫🇷 FR](README.md)
 
@@ -115,6 +115,8 @@ version **2026.12.31** — [Changelog](CHANGELOG.md)
 - Global shortcuts (defaults, configurable):
   - `Cmd+Shift+Space`: focus last note
   - `Ctrl+Shift+Space`: create new note
+  - `Ctrl+Option+V`: open / close the clipboard drawer
+  - `Cmd+Option+V`: open `PKClipboard` (standard window)
 - Spotlight / Raycast / Alfred integration (URLs):
   - New note: `pkbrain://new`
   - Reopen last note: `pkbrain://last`
@@ -123,7 +125,7 @@ version **2026.12.31** — [Changelog](CHANGELOG.md)
 - Default storage folder: `~/Documents/PKbrain/`
 
 ### Clipboard drawer
-- Toggle: `Cmd+Shift+V`
+- Toggle: `Ctrl+Option+V` (configurable, no conflict with history managers that use `Cmd+Shift+V`)
 - Open `PKClipboard` (standard window): `Cmd+Option+V`
 - Navigation: left/right arrows
 - `Enter`: copy, paste into the last active external app, and close the drawer or hide `PKClipboard`

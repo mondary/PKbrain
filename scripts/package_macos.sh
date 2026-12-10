@@ -36,6 +36,20 @@ APP_RESOURCES="$APP_CONTENTS/Resources"
 APP_BINARY="$APP_MACOS/$APP_NAME"
 INFO_PLIST="$APP_CONTENTS/Info.plist"
 
+# SDK : avec CommandLineTools seul, le SDK par défaut (27.x) casse les macros
+# SwiftUI (@State) — le plugin SwiftUIMacros est absent du toolchain. Retomber
+# sur le dernier SDK 26.x fonctionnel quand il est présent et qu'aucun Xcode
+# n'est sélectionné.
+SWIFT_BUILD_SDK_ARGS=()
+if [[ -z "${SDKROOT:-}" ]] && ! xcode-select -p 2>/dev/null | grep -q "Xcode"; then
+  LEGACY_SDK="$(find /Library/Developer/CommandLineTools/SDKs -maxdepth 1 -name 'MacOSX26.*.sdk' 2>/dev/null | sort -V | tail -1)"
+  if [[ -n "$LEGACY_SDK" ]]; then
+    export SDKROOT="$LEGACY_SDK"
+    SWIFT_BUILD_SDK_ARGS=(--sdk "$LEGACY_SDK")
+    echo "SDK: utilisation de $SDKROOT (macros SwiftUI incompatibles SDK 27.x)"
+  fi
+fi
+
 if pgrep -x "$APP_NAME" >/dev/null 2>&1; then
   /usr/bin/osascript -e "tell application \"$BUNDLE_NAME\" to quit" >/dev/null 2>&1 || true
 
@@ -50,8 +64,8 @@ if pgrep -x "$APP_NAME" >/dev/null 2>&1; then
 fi
 
 cd "$ROOT_DIR"
-swift build -c release
-BUILD_DIR="$(swift build -c release --show-bin-path)"
+swift build -c release ${SWIFT_BUILD_SDK_ARGS[@]+"${SWIFT_BUILD_SDK_ARGS[@]}"}
+BUILD_DIR="$(swift build -c release --show-bin-path ${SWIFT_BUILD_SDK_ARGS[@]+"${SWIFT_BUILD_SDK_ARGS[@]}"})"
 BUILD_BINARY="$BUILD_DIR/$APP_NAME"
 
 # Keep legacy path for older docs/scripts: dist -> releases.

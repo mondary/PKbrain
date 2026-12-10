@@ -3,7 +3,7 @@
 
 ![Project icon](icon.png)
 
-version **2026.12.31** — [Changelog](CHANGELOG.md)
+version **2026.12.32** — [Changelog](CHANGELOG.md)
 
 [🇫🇷 FR](README.md) · [🇬🇧 EN](README_en.md)
 
@@ -161,6 +161,8 @@ version **2026.12.31** — [Changelog](CHANGELOG.md)
 - Raccourcis globaux (par défaut, configurables):
   - `Cmd+Shift+Space` : rouvrir / focus la dernière note
   - `Ctrl+Shift+Space` : créer une nouvelle note
+  - `Ctrl+Option+V` : ouvrir / fermer le tiroir presse-papiers
+  - `Cmd+Option+V` : ouvrir `PKClipboard` (fenêtre standard)
 - Intégration Spotlight / Raycast / Alfred (URLs):
   - Nouvelle note: `pkbrain://new`
   - Rouvrir la dernière note: `pkbrain://last`
@@ -169,7 +171,7 @@ version **2026.12.31** — [Changelog](CHANGELOG.md)
 - Dossier de stockage par défaut: `~/Documents/PKbrain/`
 
 ### Clipboard drawer
-- Toggle: `Cmd+Shift+V`
+- Toggle: `Ctrl+Option+V` (configurable, sans conflit avec les gestionnaires d’historique qui utilisent `Cmd+Shift+V`)
 - Ouvrir `PKClipboard` (fenêtre standard): `Cmd+Option+V`
 - Navigation: flèches gauche/droite
 - `Enter`: copie puis colle dans la dernière app externe active + ferme le drawer ou masque `PKClipboard`

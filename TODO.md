@@ -8,7 +8,7 @@ Status: in progress.
 - [x] Clipboard capture (text/url/image/files) + source app metadata
 - [x] Drawer UI (clean-room Deck/PastePal-inspired) + edge position (top/bottom/left/right)
 - [x] Drawer deck2 pass: header/toolbar/viewport/actions rebuilt in one block
-- [x] Global shortcut `Cmd+Shift+V` to toggle clipboard drawer
+- [x] Global shortcut `Ctrl+Option+V` (configurable) to toggle clipboard drawer
 - [x] Keyboard navigation + shortcuts (left/right, Enter, Cmd+Enter, Esc, Cmd+F)
 - [x] Drawer search UX: animated open on first typed character + no first-letter overwrite
 - [x] PKClipboard standard window: keyboard navigation (left/right/up/down + Enter)

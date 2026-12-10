@@ -420,7 +420,7 @@
     $('#native-library').hidden = capture !== 'library';
     $('#native-notes').hidden = capture !== 'notes';
     $('#capture-description').textContent = {
-      drawer: '⌘⇧V. Votre historique descend depuis la barre des menus. Retrouvez, épinglez, collez ou convertissez en note.',
+      drawer: '⌃⌥V. Votre historique descend depuis la barre des menus. Retrouvez, épinglez, collez ou convertissez en note.',
       library: 'La fenêtre complète : votre collection classée par application, avec vos sticky notes dans le même flux.',
       notes: 'Des fenêtres natives, des couleurs douces, une barre d’outils discrète. Capturées depuis l’app, sans bruit autour.'
     }[capture];

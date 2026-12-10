@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var cancellables: Set<AnyCancellable> = []
     private var globalHotKeyNewRef: EventHotKeyRef?
     private var globalHotKeyLastRef: EventHotKeyRef?
-    private var globalHotKeyClipboardRef: EventHotKeyRef?
+    private var globalHotKeyClipboardDrawerRef: EventHotKeyRef?
     private var globalHotKeyClipboardWindowRef: EventHotKeyRef?
     private var globalHotKeyClipboardWindowFallbackRef: EventHotKeyRef?
     private var globalHotKeyShowAllNotesRef: EventHotKeyRef?
@@ -296,6 +296,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let signature = OSType("JRTS".fourCharCodeValue)
         let focusLastShortcut = settings.shortcut(for: .focusLastNoteGlobal)
         let newNoteShortcut = settings.shortcut(for: .newNoteGlobal)
+        let clipboardDrawerShortcut = settings.shortcut(for: .showClipboardDrawer)
         let clipboardWindowShortcut = settings.shortcut(for: .showClipboardWindow)
         let showAllNotesShortcut = settings.shortcut(for: .showAllNotes)
         // Focus last note (or create if none)
@@ -322,17 +323,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         )
         if newStatus != noErr { globalHotKeyLastRef = nil }
 
-        // Clipboard drawer (fixed global shortcut for now)
+        // Clipboard drawer (configurable global shortcut).
         let clipboardID = EventHotKeyID(signature: signature, id: 3)
         let clipboardStatus = RegisterEventHotKey(
-            UInt32(kVK_ANSI_V),
-            UInt32(cmdKey | shiftKey),
+            keyCode(for: clipboardDrawerShortcut.key),
+            clipboardDrawerShortcut.modifier.carbonFlags,
             clipboardID,
             GetApplicationEventTarget(),
             0,
-            &globalHotKeyClipboardRef
+            &globalHotKeyClipboardDrawerRef
         )
-        if clipboardStatus != noErr { globalHotKeyClipboardRef = nil }
+        if clipboardStatus != noErr {
+            NSLog("PKbrain: failed to register clipboard drawer shortcut (status %d)", clipboardStatus)
+            globalHotKeyClipboardDrawerRef = nil
+        } else {
+            NSLog("PKbrain: registered clipboard drawer shortcut")
+        }
 
         // Clipboard standard window (configurable global shortcut)
         let clipboardWindowID = EventHotKeyID(signature: signature, id: 4)
@@ -402,9 +408,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             UnregisterEventHotKey(globalHotKeyLastRef)
             self.globalHotKeyLastRef = nil
         }
-        if let globalHotKeyClipboardRef {
-            UnregisterEventHotKey(globalHotKeyClipboardRef)
-            self.globalHotKeyClipboardRef = nil
+        if let globalHotKeyClipboardDrawerRef {
+            UnregisterEventHotKey(globalHotKeyClipboardDrawerRef)
+            self.globalHotKeyClipboardDrawerRef = nil
         }
         if let globalHotKeyClipboardWindowRef {
             UnregisterEventHotKey(globalHotKeyClipboardWindowRef)
@@ -882,7 +888,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         windowMenu.addItem(stickAllNotesMenuItem())
         windowMenu.delegate = self
         windowMenu.addItem(menuItem(localizedString("show_notes_list"), action: #selector(showNotesList(_:)), shortcut: .showNotesList))
-        windowMenu.addItem(menuItem(localizedString("clipboard"), action: #selector(showClipboard(_:)), key: "v", modifiers: [.command, .shift]))
+        windowMenu.addItem(menuItem(localizedString("clipboard"), action: #selector(showClipboard(_:)), shortcut: .showClipboardDrawer))
         windowMenu.addItem(menuItem(localizedString("show_clipboard_window"), action: #selector(showClipboardWindow(_:)), shortcut: .showClipboardWindow))
         windowMenu.addItem(menuItem(localizedString("screenshot_ocr"), action: #selector(runScreenshotOCR(_:)), shortcut: .screenshotOCR))
         windowMenu.addItem(.separator())
