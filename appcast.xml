@@ -131,5 +131,14 @@
         <description><![CDATA[<h4>Fixed</h4><ul><li>« Redémarrer PKbrain » relance réellement l’app : le helper détaché attend la fermeture du processus avant de relancer, au lieu de quitter sans rien faire. Utilisé aussi par le changement de langue.</li></ul>]]></description>
         <enclosure url="https://github.com/mondary/PKbrain/releases/download/v2026.12.31/PKbrain-2026.12.31.dmg" type="application/octet-stream" sparkle:edSignature="R2zlFcNjZ5PGTaCx8hqDYb+bW1OWDqxGx8rEARC+DZ9nweirMZslGX03gNUXY+iiCN6EHmAPT8EB4h3QUhp2DQ==" length="7802338" />
       </item>
+      <item>
+        <title>PKbrain 2026.12.32</title>
+        <pubDate>Thu, 10 Dec 2026 18:15:22 +0000</pubDate>
+        <sparkle:version>1796926240</sparkle:version>
+        <sparkle:shortVersionString>2026.12.32</sparkle:shortVersionString>
+        <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+        <description><![CDATA[<h4>Fixed</h4><ul><li>Le raccourci global du tiroir presse-papiers n’est plus `Cmd+Shift+V` (raccourci standard des gestionnaires d’historique Paste, PastePal, Maccy, qu’il volait à l’app active) : il passe à `Ctrl+Option+V` et devient configurable dans Réglages → Raccourcis. L’entrée de menu reflète le raccourci choisi.</li></ul>]]></description>
+        <enclosure url="https://github.com/mondary/PKbrain/releases/download/v2026.12.32/PKbrain-2026.12.32.dmg" type="application/octet-stream" sparkle:edSignature="qTj4Ktfky7gPmfLewysSHDf8rtjEKJ2hom89gj+ZEeeSum6Vm0J2nBUbgeZy6DQL/eb7iz/AQNcnOpFBFcplCw==" length="7801801" />
+      </item>
   </channel>
 </rss>
