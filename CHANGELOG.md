@@ -5,6 +5,11 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.32] - 2026-12-10
+
+### Fixed
+- Le raccourci global du tiroir presse-papiers n’est plus `Cmd+Shift+V` (raccourci standard des gestionnaires d’historique Paste, PastePal, Maccy, qu’il volait à l’app active) : il passe à `Ctrl+Option+V` et devient configurable dans Réglages → Raccourcis. L’entrée de menu reflète le raccourci choisi.
+
 ## [2026.12.31] - 2026-12-08
 
 ### Fixed
