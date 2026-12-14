@@ -5,6 +5,11 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.35] - 2026-12-14
+
+### Fixed
+- Signature stable : les builds locaux réutilisent l’identité Apple Development (ou Developer ID) au lieu d’une signature ad-hoc. macOS TCC identifie désormais PKbrain de façon stable, donc les autorisations « Enregistrement de l’écran » et « Accessibilité » ne sont plus perdues à chaque mise à jour. Repli ad-hoc sur les runners CI sans certificat.
+
 ## [2026.12.34] - 2026-12-14
 
 ### Fixed
