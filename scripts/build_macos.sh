@@ -186,7 +186,22 @@ cat >"$INFO_PLIST" <<PLIST
 </plist>
 PLIST
 
-codesign --force --deep --sign - "$APP_BUNDLE"
+# Signature stable (même logique que package_macos.sh) : conserve les
+# autorisations TCC (Enregistrement de l'écran, Accessibilité) entre les builds.
+CODESIGN_IDENTITY="${CODESIGN_IDENTITY:-}"
+if [[ -z "$CODESIGN_IDENTITY" ]]; then
+  CODESIGN_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(.*\)"/\1/p' | grep -E '^Developer ID Application' | head -1 || true)"
+fi
+if [[ -z "$CODESIGN_IDENTITY" ]]; then
+  CODESIGN_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(.*\)"/\1/p' | grep -E '^Apple Development' | head -1 || true)"
+fi
+if [[ -z "$CODESIGN_IDENTITY" ]]; then
+  CODESIGN_IDENTITY="-"
+  echo "Signature: ad-hoc (identité stable introuvable ; TCC sera réinitialisé à chaque build)"
+else
+  echo "Signature: $CODESIGN_IDENTITY (identité stable, TCC conservé entre les builds)"
+fi
+codesign --force --deep --sign "$CODESIGN_IDENTITY" "$APP_BUNDLE"
 if [[ "${PK_WIDGETS_ENABLED:-0}" == "1" ]]; then
   bash "$ROOT_DIR/scripts/embed_widgets.sh" "$APP_BUNDLE"
 fi

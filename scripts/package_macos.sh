@@ -180,7 +180,25 @@ cat >"$INFO_PLIST" <<PLIST
 </plist>
 PLIST
 
-codesign --force --deep --sign - --timestamp=none "$APP_BUNDLE"
+# Signature stable : macOS TCC (Enregistrement de l'écran, Accessibilité)
+# identifie une app par sa signature. Une signature ad-hoc change à chaque
+# build et fait perdre les autorisations à chaque mise à jour. On réutilise
+# donc une identité stable quand elle existe (Developer ID, sinon Apple
+# Development), avec repli ad-hoc pour les runners CI sans certificat.
+CODESIGN_IDENTITY="${CODESIGN_IDENTITY:-}"
+if [[ -z "$CODESIGN_IDENTITY" ]]; then
+  CODESIGN_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(.*\)"/\1/p' | grep -E '^Developer ID Application' | head -1 || true)"
+fi
+if [[ -z "$CODESIGN_IDENTITY" ]]; then
+  CODESIGN_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(.*\)"/\1/p' | grep -E '^Apple Development' | head -1 || true)"
+fi
+if [[ -z "$CODESIGN_IDENTITY" ]]; then
+  CODESIGN_IDENTITY="-"
+  echo "Signature: ad-hoc (identité stable introuvable ; TCC sera réinitialisé à chaque build)"
+else
+  echo "Signature: $CODESIGN_IDENTITY (identité stable, TCC conservé entre les builds)"
+fi
+codesign --force --deep --sign "$CODESIGN_IDENTITY" --timestamp=none "$APP_BUNDLE"
 codesign --verify --deep --strict "$APP_BUNDLE"
 if [[ "${PK_WIDGETS_ENABLED:-0}" == "1" ]]; then
   bash "$ROOT_DIR/scripts/embed_widgets.sh" "$APP_BUNDLE"
