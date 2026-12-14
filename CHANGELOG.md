@@ -5,6 +5,11 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.33] - 2026-12-14
+
+### Changed
+- Le raccourci par défaut du tiroir presse-papiers revient à `Cmd+Shift+V`, comme avant la 2026.12.32. Il reste configurable dans Réglages → Raccourcis pour les utilisateurs qui préfèrent une autre combinaison.
+
 ## [2026.12.32] - 2026-12-10
 
 ### Fixed

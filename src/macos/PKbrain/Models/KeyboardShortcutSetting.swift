@@ -181,10 +181,9 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
         case .showAllNotes: KeyboardShortcutSetting(key: "a", modifier: .commandOption)
         case .showNotesList: KeyboardShortcutSetting(key: "l", modifier: .commandOption)
         case .showClipboardWindow: KeyboardShortcutSetting(key: "v", modifier: .commandOption)
-        // Ne pas utiliser Cmd+Shift+V : c'est le raccourci standard des
-        // gestionnaires d'historique (Paste, PastePal, Maccy). Un raccourci
-        // global PKbrain le volerait à l'application active.
-        case .showClipboardDrawer: KeyboardShortcutSetting(key: "v", modifier: .controlOption)
+        // Cmd+Shift+V reste le raccourci par défaut du tiroir (standard des
+        // gestionnaires d'historique), mais il est configurable dans Réglages.
+        case .showClipboardDrawer: KeyboardShortcutSetting(key: "v", modifier: .commandShift)
         case .screenshotOCR: KeyboardShortcutSetting(key: "o", modifier: .commandOption)
         case .saveAllNotes: KeyboardShortcutSetting(key: "s", modifier: .command)
         case .preferences: KeyboardShortcutSetting(key: ",", modifier: .command)
