@@ -158,5 +158,14 @@
         <description><![CDATA[<h4>Fixed</h4><ul><li>Fenêtre PKClipboard : `Cmd+Option+V` la ramène réellement au premier plan (activation de l’app, déminiaturisation, tous les Spaces) et le bouton du tiroir l’ouvre au lieu de la basculer.</li><li>Tiroir presse-papiers : `Entrée` sur une note colle son contenu au lieu d’ouvrir la note ; `Cmd+Entrée` ouvre la note. `Cmd+Option+V` n’est plus avalé par le tiroir comme un `Cmd+V`.</li><li>OCR : alerte de permission « Enregistrement de l’écran » affichée au premier plan, capture asynchrone (l’app ne bloque plus), format PNG explicite et panneau « Aucun texte détecté » même en mode presse-papiers.</li></ul>]]></description>
         <enclosure url="https://github.com/mondary/PKbrain/releases/download/v2026.12.34/PKbrain-2026.12.34.dmg" type="application/octet-stream" sparkle:edSignature="A7XoG8c2VGVo9sxz2BBmKIEbFAO2cZVpJHBzsUf0NSdHrqyQa3NKsu/vU/aJCh4QhrSumg3u3NR1SL862wQrDA==" length="7804074" />
       </item>
+      <item>
+        <title>PKbrain 2026.12.35</title>
+        <pubDate>Mon, 14 Dec 2026 14:01:34 +0000</pubDate>
+        <sparkle:version>1797256590</sparkle:version>
+        <sparkle:shortVersionString>2026.12.35</sparkle:shortVersionString>
+        <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+        <description><![CDATA[<h4>Fixed</h4><ul><li>Signature stable : les builds locaux réutilisent l’identité Apple Development (ou Developer ID) au lieu d’une signature ad-hoc. macOS TCC identifie désormais PKbrain de façon stable, donc les autorisations « Enregistrement de l’écran » et « Accessibilité » ne sont plus perdues à chaque mise à jour. Repli ad-hoc sur les runners CI sans certificat.</li></ul>]]></description>
+        <enclosure url="https://github.com/mondary/PKbrain/releases/download/v2026.12.35/PKbrain-2026.12.35.dmg" type="application/octet-stream" sparkle:edSignature="Qj4BI60d8CYJYMHbG1xVwV8idrRgtmNQ8RI4l4LThzv9Pj2/EP6OPvkdzgrjc9hnS6w1MApZ3uj4Ywrt/40rBQ==" length="7861229" />
+      </item>
   </channel>
 </rss>
