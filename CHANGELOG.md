@@ -5,6 +5,13 @@ Format Keep a Changelog — les versions suivent le CalVer `YYYY.MM.PATCH`.
 lisent en tête de fichier ; `src/macos/PKbrain/Resources/VERSION` n'est qu'un
 repli embarqué, régénéré à chaque version).
 
+## [2026.12.34] - 2026-12-14
+
+### Fixed
+- Fenêtre PKClipboard : `Cmd+Option+V` la ramène réellement au premier plan (activation de l’app, déminiaturisation, tous les Spaces) et le bouton du tiroir l’ouvre au lieu de la basculer.
+- Tiroir presse-papiers : `Entrée` sur une note colle son contenu au lieu d’ouvrir la note ; `Cmd+Entrée` ouvre la note. `Cmd+Option+V` n’est plus avalé par le tiroir comme un `Cmd+V`.
+- OCR : alerte de permission « Enregistrement de l’écran » affichée au premier plan, capture asynchrone (l’app ne bloque plus), format PNG explicite et panneau « Aucun texte détecté » même en mode presse-papiers.
+
 ## [2026.12.33] - 2026-12-14
 
 ### Changed

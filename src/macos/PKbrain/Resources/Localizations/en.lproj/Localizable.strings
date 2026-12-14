@@ -351,7 +351,7 @@
 "ocr_result_title_empty" = "OCR result";
 "ocr_no_text" = "No text detected in selection.";
 "ocr_permission_title" = "Screen Recording permission needed";
-"ocr_permission_body" = "PKbrain needs Screen Recording permission to capture the selected screen area. Enable it in System Settings > Privacy & Security > Screen Recording, then try again.";
+"ocr_permission_body" = "PKbrain needs Screen Recording permission to capture the selected screen area. Enable it in System Settings > Privacy & Security > Screen Recording, then relaunch PKbrain.";
 "ocr_permission_open_settings" = "Open System Settings";
 
 /* ===== Settings shell (pk-settings-shell pattern, aligned with PKmonitor) ===== */

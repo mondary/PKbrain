@@ -350,7 +350,7 @@
 "ocr_result_title_empty" = "Resultado OCR";
 "ocr_no_text" = "No se detectó texto en la selección.";
 "ocr_permission_title" = "Se necesita permiso de grabación de pantalla";
-"ocr_permission_body" = "PKbrain necesita el permiso de grabación de pantalla para capturar la zona seleccionada. Actívalo en Ajustes del Sistema > Privacidad y seguridad > Grabación de pantalla e inténtalo de nuevo.";
+"ocr_permission_body" = "PKbrain necesita el permiso de grabación de pantalla para capturar la zona seleccionada. Actívalo en Ajustes del Sistema > Privacidad y seguridad > Grabación de pantalla y reinicia PKbrain.";
 "ocr_permission_open_settings" = "Abrir Ajustes del Sistema";
 
 /* ===== Shell de ajustes (patrón pk-settings-shell, alineado con PKmonitor) ===== */

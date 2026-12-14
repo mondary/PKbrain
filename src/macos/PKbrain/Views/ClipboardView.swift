@@ -807,6 +807,10 @@ struct ClipboardView: View {
         guard !entries.isEmpty else { return false }
         if selectedID == nil { selectedID = entries.first?.id }
 
+        // Cmd+C / Cmd+V / Cmd+F / Cmd+1…9 must not swallow Option/Control/Shift
+        // variants: Cmd+Option+V opens the standard PKclipboard window.
+        let commandFlags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+
         // Horizontal drawer: Left/Right. Vertical drawer: Up/Down.
         if event.keyCode == 123 || event.keyCode == 124 || event.keyCode == 125 || event.keyCode == 126 {
             let delta: Int
@@ -824,7 +828,7 @@ struct ClipboardView: View {
         }
 
         // Cmd+F focuses search.
-        if event.modifierFlags.contains(.command),
+        if commandFlags == .command,
            event.charactersIgnoringModifiers?.lowercased() == "f"
         {
             withAnimation(.timingCurve(0.32, 0.72, 0, 1, duration: 0.35)) {
@@ -845,7 +849,7 @@ struct ClipboardView: View {
             return true
         }
 
-        if event.modifierFlags.contains(.command),
+        if commandFlags == .command,
            let quickIndex = quickSlotIndex(for: event.keyCode),
            quickIndex < min(9, entries.count)
         {
@@ -856,75 +860,34 @@ struct ClipboardView: View {
         }
 
         // Cmd+C copies selected entry to system clipboard.
-        if event.modifierFlags.contains(.command),
+        if commandFlags == .command,
            event.charactersIgnoringModifiers?.lowercased() == "c"
         {
             guard let id = selectedID, let entry = entries.first(where: { $0.id == id }) else { return true }
-            switch entry {
-            case .clipboard(let item):
-                onCopyItem(item)
-            case .note(let note):
-                let item = ClipboardManager.Item(
-                    id: UUID(),
-                    createdAt: Date(),
-                    sourceBundleID: nil,
-                    sourceAppName: nil,
-                    kind: .text,
-                    previewText: note.content,
-                    payload: .text(note.content),
-                    isPinned: false,
-                    isLocked: false,
-                    isTrashed: false,
-                    tags: [],
-                    metadataTitle: note.title.isEmpty ? nil : note.title,
-                    metadataDescription: nil,
-                    metadataFaviconName: nil,
-                    metadataImageName: nil
-                )
-                onCopyItem(item)
-            }
+            onCopyItem(pasteboardItem(for: entry))
             return true
         }
 
-        // Cmd+V pastes the selected clipboard card into the app that opened the drawer.
-        if event.modifierFlags.contains(.command),
+        // Cmd+V pastes the selected entry into the app that opened the drawer.
+        if commandFlags == .command,
            event.charactersIgnoringModifiers?.lowercased() == "v"
         {
             guard let id = selectedID, let entry = entries.first(where: { $0.id == id }) else { return true }
-            switch entry {
-            case .clipboard(let item):
-                onCopyItem(item)
-                onPaste()
-            case .note(let note):
-                let item = ClipboardManager.Item(
-                    id: UUID(),
-                    createdAt: Date(),
-                    sourceBundleID: nil,
-                    sourceAppName: nil,
-                    kind: .text,
-                    previewText: note.content,
-                    payload: .text(note.content),
-                    isPinned: false,
-                    isLocked: false,
-                    isTrashed: false,
-                    tags: [],
-                    metadataTitle: note.title.isEmpty ? nil : note.title,
-                    metadataDescription: nil,
-                    metadataFaviconName: nil,
-                    metadataImageName: nil
-                )
-                onCopyItem(item)
-                onPaste()
-            }
+            onCopyItem(pasteboardItem(for: entry))
+            onPaste()
             return true
         }
 
-        // Enter / Return: copy. Cmd+Enter: convert to note.
+        // Enter / Return pastes the selected entry (clipboard card or note).
+        // Cmd+Enter converts a clipboard card to a note, or opens an existing note.
         if event.keyCode == 36 || event.keyCode == 76 { // return / enter
             guard let id = selectedID, let entry = entries.first(where: { $0.id == id }) else { return true }
-            if event.modifierFlags.contains(.command) {
-                if case .clipboard(let item) = entry {
+            if commandFlags == .command {
+                switch entry {
+                case .clipboard(let item):
                     onCreateNoteFromItem(item)
+                case .note(let note):
+                    onOpenNote(note.id)
                 }
             } else {
                 performPrimaryAction(for: entry)
@@ -933,6 +896,31 @@ struct ClipboardView: View {
         }
 
         return false
+    }
+
+    private func pasteboardItem(for entry: DeckEntry) -> ClipboardManager.Item {
+        switch entry {
+        case .clipboard(let item):
+            return item
+        case .note(let note):
+            return ClipboardManager.Item(
+                id: UUID(),
+                createdAt: Date(),
+                sourceBundleID: nil,
+                sourceAppName: nil,
+                kind: .text,
+                previewText: note.content,
+                payload: .text(note.content),
+                isPinned: false,
+                isLocked: false,
+                isTrashed: false,
+                tags: [],
+                metadataTitle: note.title.isEmpty ? nil : note.title,
+                metadataDescription: nil,
+                metadataFaviconName: nil,
+                metadataImageName: nil
+            )
+        }
     }
 
     private var latestClipboardID: UUID? {
@@ -1042,13 +1030,8 @@ struct ClipboardView: View {
     }
 
     private func performPrimaryAction(for entry: DeckEntry) {
-        switch entry {
-        case .clipboard(let item):
-            onCopyItem(item)
-            onPaste()
-        case .note(let note):
-            onOpenNote(note.id)
-        }
+        onCopyItem(pasteboardItem(for: entry))
+        onPaste()
     }
 }
 

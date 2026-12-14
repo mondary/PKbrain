@@ -111,7 +111,7 @@ final class ClipboardWindowController: NSWindowController, NSWindowDelegate {
                 self?.isClipboardViewAtDefaultContext = isDefaultContext
             },
             onToggleStandardWindow: { [weak self] in
-                self?.toggleStandardClipboardWindow()
+                self?.showStandardClipboardWindowFromDrawer()
             },
             onShowPreferences: { [weak self] in self?.onShowPreferences() },
             onOpenFinder: { [weak self] in self?.onOpenFinder() },
@@ -184,8 +184,7 @@ final class ClipboardWindowController: NSWindowController, NSWindowDelegate {
                 standardWindow.contentViewController = host
                 standardStartsInSettingsMode = false
             }
-            standardWindow.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
+            bringStandardWindowToFront(standardWindow)
             return
         }
 
@@ -210,9 +209,20 @@ final class ClipboardWindowController: NSWindowController, NSWindowDelegate {
         if !restoredFrame {
             window.center()
         }
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
         standardWindowController = NSWindowController(window: window)
+        bringStandardWindowToFront(window)
+    }
+
+    /// Brings the standard PKclipboard window to the front even when another
+    /// app is active, the window is minimized, or it lives on another Space.
+    private func bringStandardWindowToFront(_ window: NSWindow) {
+        if window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        NSRunningApplication.current.activate(options: [.activateAllWindows, .activateIgnoringOtherApps])
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
     }
 
     func showStandardClipboardSettings(section: PKSettingsSection = .general) {
@@ -221,12 +231,8 @@ final class ClipboardWindowController: NSWindowController, NSWindowDelegate {
         showStandardClipboardWindow()
     }
 
-    private func toggleStandardClipboardWindow() {
-        if let standardWindow = standardWindowController?.window, standardWindow.isVisible {
-            standardWindow.orderOut(nil)
-            return
-        }
-
+    private func showStandardClipboardWindowFromDrawer() {
+        dismissAnimated()
         showStandardClipboardWindow()
     }
 

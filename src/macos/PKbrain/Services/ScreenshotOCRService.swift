@@ -9,6 +9,7 @@ final class ScreenshotOCRService: NSObject, NSTextViewDelegate {
     private var textView: NSTextView?
     private var dismissTimer: Timer?
     private var panelText = ""
+    private var captureProcess: Process?
 
     init(settings: AppSettings) {
         self.settings = settings
@@ -19,31 +20,50 @@ final class ScreenshotOCRService: NSObject, NSTextViewDelegate {
         // Screen Recording TCC permission (required for the screencapture subprocess).
         if !CGPreflightScreenCaptureAccess() {
             if !CGRequestScreenCaptureAccess() {
+                NSLog("PKbrain OCR: Screen Recording permission missing")
                 showPermissionAlert()
                 return
             }
         }
 
         let target = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("pkbrain-ocr-\(UUID().uuidString).png")
-        defer { try? FileManager.default.removeItem(at: target) }
 
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-        // -i interactive selection, -x no capture sound. Exit != 0 when the user presses Esc.
-        task.arguments = ["-i", "-x", target.path]
-        do {
-            try task.run()
-            task.waitUntilExit()
-        } catch {
-            return
-        }
-        guard task.terminationStatus == 0, let image = NSImage(contentsOf: target) else { return }
+        // -i interactive selection, -x no capture sound, -t png explicit format.
+        // Exit != 0 when the user presses Esc.
+        task.arguments = ["-i", "-x", "-t", "png", target.path]
+        task.terminationHandler = { [weak self] task in
+            let status = task.terminationStatus
+            let data = status == 0 ? try? Data(contentsOf: target) : nil
+            try? FileManager.default.removeItem(at: target)
 
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let text = Self.recognizeText(in: image)
             DispatchQueue.main.async {
-                self?.finish(text: text)
+                guard let self else { return }
+                self.captureProcess = nil
+                guard status == 0, let data, let image = NSImage(data: data) else {
+                    if status != 0 {
+                        NSLog("PKbrain OCR: screencapture exited with status %d", status)
+                    } else {
+                        NSLog("PKbrain OCR: captured image is empty")
+                    }
+                    return
+                }
+                DispatchQueue.global(qos: .userInitiated).async {
+                    let text = Self.recognizeText(in: image)
+                    DispatchQueue.main.async {
+                        self.finish(text: text)
+                    }
+                }
             }
+        }
+        do {
+            captureProcess = task
+            try task.run()
+        } catch {
+            captureProcess = nil
+            NSLog("PKbrain OCR: failed to launch screencapture: %@", error.localizedDescription)
+            showPermissionAlert()
         }
     }
 
@@ -66,12 +86,12 @@ final class ScreenshotOCRService: NSObject, NSTextViewDelegate {
     private func finish(text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            if settings.ocrOutput != .clipboard {
-                showPanel(text: localizedString("ocr_no_text"), emptyResult: true)
-            }
+            NSLog("PKbrain OCR: no text recognized")
+            showPanel(text: localizedString("ocr_no_text"), emptyResult: true)
             return
         }
 
+        NSLog("PKbrain OCR: recognized %d characters", trimmed.count)
         panelText = trimmed
         if settings.ocrOutput != .window {
             NSPasteboard.general.clearContents()
@@ -177,6 +197,8 @@ final class ScreenshotOCRService: NSObject, NSTextViewDelegate {
         alert.informativeText = localizedString("ocr_permission_body")
         alert.addButton(withTitle: localizedString("ocr_permission_open_settings"))
         alert.addButton(withTitle: "OK")
+        NSApp.activate(ignoringOtherApps: true)
+        NSRunningApplication.current.activate(options: [.activateAllWindows, .activateIgnoringOtherApps])
         if alert.runModal() == .alertFirstButtonReturn,
            let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
             NSWorkspace.shared.open(url)

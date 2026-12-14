@@ -351,7 +351,7 @@
 "ocr_result_title_empty" = "Résultat OCR";
 "ocr_no_text" = "Aucun texte détecté dans la sélection.";
 "ocr_permission_title" = "Autorisation d'enregistrement d'écran requise";
-"ocr_permission_body" = "PKbrain a besoin de l'autorisation d'enregistrement d'écran pour capturer la zone sélectionnée. Activez-la dans Réglages Système > Confidentialité et sécurité > Enregistrement de l'écran, puis réessayez.";
+"ocr_permission_body" = "PKbrain a besoin de l'autorisation d'enregistrement d'écran pour capturer la zone sélectionnée. Activez-la dans Réglages Système > Confidentialité et sécurité > Enregistrement de l'écran, puis relancez PKbrain.";
 "ocr_permission_open_settings" = "Ouvrir les Réglages Système";
 
 /* ===== Shell de réglages (pattern pk-settings-shell, aligné PKmonitor) ===== */
